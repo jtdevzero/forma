@@ -1,17 +1,11 @@
+import {match} from './identity.js'
 import {inspector,picture} from './inspector.js'
 import {bodyMap} from './body.js'
 import catalog from './catalog.js'
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 
 export const targets=d=>d?.plan?.items.flatMap(x=>Array(x.count).fill(x))||[]
-export function nextStep(d){
- const done=d?.sets.slice()||[]
- for(const x of targets(d)){
-  const i=done.findIndex(s=>s.move===x.move)
-  if(i<0)return x
-  done.splice(i,1)
- }
-}
+export const nextStep=d=>match(d).next
 export function studio({db,save,render,esc,card,field,form,bind,today,say}){
  const plans=db.plans||[],fav=db.fav||[],list=db.list||[]
  const select=(id,label,i)=>'<label>'+label+'<select id="'+id+'"><option value="">Mind</option>'+[...new Set(catalog.map(x=>x[i]))].sort((a,b)=>a.localeCompare(b,'hu')).map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></label>'

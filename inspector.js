@@ -1,3 +1,4 @@
+import {id} from './identity.js'
 import {bodyMap} from './body.js'
 
 const photos=new Map([['Pushups','push'],['Bodyweight_Squat','squat'],['Dumbbell_Bicep_Curl','curl'],['Pullups','pull']])
@@ -7,9 +8,9 @@ export function picture(id){
 }
 export const normalize=s=>s.trim().replace(/\s+/g,' ').toLocaleLowerCase('hu')
 export function pastSessions(entries,names){
- const keys=new Set(names.map(normalize))
+ const keys=new Set(names.map(id))
  return entries.filter(e=>e.type==='train').map(e=>({
-  date:e.date,sets:e.sets.filter(s=>keys.has(normalize(s.move)))
+  date:e.date,sets:e.sets.filter(s=>keys.has(id(s.move)))
  })).filter(e=>e.sets.length)
 }
 export function inspector(x,{db,esc,add,map}){

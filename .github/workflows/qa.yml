@@ -12,6 +12,7 @@ jobs:
           node-version: 24
       - run: |
           node --check lab.js
+          node --test tests.mjs
           node --check sw.js
           npm install --no-save --ignore-scripts playwright-core@1.56.1
           mkdir -p "$RUNNER_TEMP/web"

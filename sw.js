@@ -1,4 +1,4 @@
-const cache='obsidian-lab-09';
-self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','index.html','lab.css','lab.js','live.js','studio.js','program.js','catalog.js','backup.js','body.js','analytics.js','mark.svg','sprint.webp','inspector.js','atlas.webp','app.webmanifest'])));
+const cache='obsidian-lab-10';
+self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','index.html','lab.css','lab.js','vault.js','identity.js','live.js','studio.js','program.js','catalog.js','backup.js','body.js','analytics.js','mark.svg','sprint.webp','inspector.js','atlas.webp','app.webmanifest'])));
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>/^obsidian-lab-\d+$/.test(k)&&k!==cache).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 self.onfetch=e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(cache).then(async c=>await c.match(e.request)||fetch(e.request)))}
