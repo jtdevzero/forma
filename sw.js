@@ -1,7 +1,7 @@
 /* Forma service worker. GENERÁLT FÁJL (forma/build.py), ne szerkeszd kézzel.
    Az app váza, a kód és a tartalom telepítéskor a gyorsítótárba kerül, így az app offline is működik.
    A pózbecslő (kb. 15 MB) csak a kamera első használatakor töltődik le, utána az is offline megy. */
-const SHELL = 'forma3-shell-f9618fee74';
+const SHELL = 'forma3-shell-b1e52fff8a';
 const VENDOR = 'forma3-vendor-9e417065c6';
 const ART = 'forma3-art-5de026015b';
 const PRECACHE = [
@@ -72,6 +72,7 @@ const PRECACHE = [
 "js/core/progress.js",
 "js/core/progression.js",
 "js/core/reaction.js",
+"js/core/records-csv.js",
 "js/core/rest-mini-game.js",
 "js/core/route-lifecycle.js",
 "js/core/runplan.js",
