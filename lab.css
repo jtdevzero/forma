@@ -51,3 +51,11 @@ body:has(dialog[open]){overflow:hidden}
 .legend{flex-wrap:wrap;font-size:14px;margin:16px 0 6px}.legend span{color:#91d8ff}
 .caption{font-size:13px}.record{justify-content:space-between;border-top:1px solid #313d41;padding:10px 0}.record time{white-space:nowrap;color:var(--dim)}
 @media(max-width:550px){.inspect .row button{font-size:14px;padding:10px}.inspect small{letter-spacing:0}.legend{gap:5px}.pick .open-exercise strong{font-size:15px}.figures{gap:6px}}
+
+#reference:empty{display:none}#info{display:flex;align-items:center;text-align:left;width:100%;gap:16px;font-weight:700}
+#info small,.previous small{display:block;margin:6px 0}
+#info .exercise-photo{flex:0 0 74px}
+.previous{margin-top:14px}.previous p{font-size:14px;margin-bottom:8px}
+.previous>div,.adjust{display:flex;gap:6px;flex-wrap:wrap}
+.adjust button{flex:1;padding:7px 3px;font-size:14px}
+.previous button{color:var(--a)}#set{min-width:0}#set input{min-width:0}

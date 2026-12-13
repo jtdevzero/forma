@@ -5,13 +5,18 @@ export function picture(id){
  const pos=photos.get(id)
  return pos?'<span class="exercise-photo '+pos+'" aria-hidden="true"></span>':''
 }
+export const normalize=s=>s.trim().replace(/\s+/g,' ').toLocaleLowerCase('hu')
+export function pastSessions(entries,names){
+ const keys=new Set(names.map(normalize))
+ return entries.filter(e=>e.type==='train').map(e=>({
+  date:e.date,sets:e.sets.filter(s=>keys.has(normalize(s.move)))
+ })).filter(e=>e.sets.length)
+}
 export function inspector(x,{db,esc,add,map}){
  const dialog=document.createElement('dialog')
  dialog.className='inspect'
  dialog.setAttribute('aria-labelledby','exercise-title')
- const sessions=db.entries.filter(e=>e.type==='train').map(e=>({
-  date:e.date,sets:e.sets.filter(s=>s.move===x[1]||s.move===x[2])
- })).filter(e=>e.sets.length)
+ const sessions=pastSessions(db.entries,[x[1],x[2]])
  const best=sessions.reduce((n,e)=>Math.max(n,...e.sets.map(s=>s.weight)),0)
  const history=sessions.length?'<p>'+sessions.length+' edzés · '+best+' kg legnagyobb plusz súly</p>'+sessions.slice(0,5).map(e=>'<div class="record"><time>'+esc(e.date)+'</time><span>'+e.sets.map(s=>s.reps+' × '+s.weight+' kg').join(' · ')+'</span></div>').join(''):'<p>Ezzel a névvel még nincs mentett sorozat.</p>'
  const photo=picture(x[0])
@@ -29,5 +34,7 @@ export function inspector(x,{db,esc,add,map}){
  dialog.querySelector('#dismiss').onclick=()=>dialog.close()
  dialog.querySelector('#inspect-map').onclick=()=>{dialog.close();map()}
  dialog.querySelector('#inspect-add').onclick=()=>{dialog.close();add()}
+ if(!map)dialog.querySelector('#inspect-map').remove()
+ if(!add)dialog.querySelector('#inspect-add').remove()
  dialog.showModal()
 }

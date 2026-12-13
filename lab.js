@@ -1,3 +1,5 @@
+import {live} from './live.js'
+import catalog from './catalog.js'
 import {program,mobility} from './program.js'
 import {trends} from './analytics.js'
 import {parseBackup,csv} from './backup.js'
@@ -19,7 +21,7 @@ const submit=s=>'<button type="submit">'+s+'</button>'
 const card=(title,s)=>'<article><h2>'+title+'</h2>'+s+'</article>'
 const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn}
 const form=(id,fn)=>{const el=document.getElementById(id);if(el)el.onsubmit=e=>{e.preventDefault();fn(Object.fromEntries(new FormData(el)))}}
-const moves=['Guggolás','Kitörés','Fekvőtámasz','Evezés','Felhúzás','Vállból nyomás','Bicepsz','Húzódzkodás']
+const moves=[...new Set([...catalog.flatMap(x=>x.slice(1,3)),'Kitörés','Evezés','Bicepsz'])]
 function render(){
  clearInterval(tick)
  const route=location.hash==="#program"?"program":Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'ma'
@@ -36,8 +38,8 @@ function render(){
  const planner=makePlanner({db,save,render,esc,card,field,form,bind,today,say})
  const step=nextStep(draft),target=step||sets.at(-1),past=step&&ws.flatMap(w=>w.sets).find(x=>x.move===step.move)
  const cue=draft?.plan?'<p class="tag">'+esc(draft.plan.name)+' · '+sets.length+' / '+targets(draft).length+'</p><h2>'+(step?esc(step.move):'A terv teljesítve')+'</h2>'+(past?'<p>Legutóbb · '+setLabel(past)+'</p>':'')+'<p id="rest"></p>':''
- const editor=card('Sorozat hozzáadása',cue+'<form id="set"><label>Gyakorlat<input name="move" list="moves" required maxlength="70" placeholder="Válassz vagy írj be sajátot" value="'+esc(target?.move||'')+'"></label><datalist id="moves">'+moves.map(m=>'<option>'+m+'</option>').join('')+'</datalist><div class="row">'+field('Ismétlés','reps',1,999,1,target?.reps||'')+field('Plusz súly (kg)','weight',0,2000,.01,step?.kg??target?.weight??0)+'</div>'+submit('+ Sorozat mentése')+'</form>')
- const studio=card('Aktív edzés','<output></output><ol>'+sets.map((x,i)=>'<li>'+setLabel(x)+' <button data-undo="'+i+'" aria-label="Sorozat törlése">×</button></li>').join('')+'</ol>'+(sets.length?'<form id="finish">'+field('Időtartam (perc)','minutes',1,1440,1,Math.max(1,Math.ceil((Date.now()-draft.start)/60000)))+submit('Edzés befejezése')+'</form>':'')+'<br><button id="cancel">Edzés elvetése</button>')
+ const editor=draft&&route==="edzes"&&card('Sorozat hozzáadása',cue+'<form id="set"><label>Gyakorlat<input name="move" list="moves" required maxlength="70" placeholder="Válassz vagy írj be sajátot" value="'+esc(target?.move||'')+'"></label><datalist id="moves">'+moves.map(m=>'<option>'+esc(m)+'</option>').join('')+'</datalist><div id="reference"></div><div class="row">'+field('Ismétlés','reps',1,999,1,target?.reps||'')+field('Plusz súly (kg)','weight',0,2000,.01,step?.kg??target?.weight??0)+'</div><div class="adjust">'+[-5,-2.5,2.5,5].map(n=>'<button type="button" data-adjust="'+n+'">'+(n>0?'+':'')+n+' kg</button>').join('')+'</div>'+submit('+ Sorozat mentése')+'</form>')
+ const studio=card('Aktív edzés','<output></output><ol>'+sets.map((x,i)=>'<li>'+setLabel(x)+' <button data-edit="'+i+'">Javítás</button> <button data-undo="'+i+'" aria-label="Sorozat törlése">×</button></li>').join('')+'</ol>'+(sets.length?'<form id="finish">'+field('Időtartam (perc)','minutes',1,1440,1,Math.max(1,Math.ceil((Date.now()-draft.start)/60000)))+submit('Edzés befejezése')+'</form>':'')+'<br><button id="cancel">Edzés elvetése</button>')
  const check=card('Napi bejegyzés','<form id="check">'+field('Alvás (óra)','sleep',0,24,.1,rest?.sleep??'')+field('Energia (1–5)','energy',1,5,1,rest?.energy??'')+submit('Mai állapot mentése')+'</form>')
  const stats=card('Összesített teljesítmény','<p>'+ws.length+' edzés · '+ws.reduce((n,x)=>n+x.minutes,0)+' perc</p>'+Array.from(new Set(ws.flatMap(x=>x.sets.map(s=>s.move)))).map(m=>{const a=ws.flatMap(x=>x.sets).filter(s=>s.move===m);return '<details><summary>'+esc(m)+' · '+a.length+' sorozat</summary>'+a.reduce((n,s)=>n+s.reps,0)+' ismétlés · Legnagyobb plusz súly '+a.reduce((n,s)=>Math.max(n,s.weight),0)+' kg</details>'}).join(''))
  const ctx={db,today,day,esc,card,field,grid,save,say,render}
@@ -57,6 +59,7 @@ function render(){
  }
  main.innerHTML=views[route]
  planner.mount()
+ if(draft&&route==='edzes')live({db,esc,save,render,say})
  if(extra)tick=extra.mount()
  bind('start',()=>{if(save({draft:{start:Date.now(),sets:[]}}))render()})
  bind('cancel',()=>{if(confirm('Elveted a folyamatban lévő edzést?')&&save({draft:null}))render()})
@@ -79,7 +82,7 @@ function render(){
  }
  bind('reset',()=>{if(confirm('Törlöd a teljes naplót, az aktív edzést, a terveket, kedvenceket és a célt?')&&save({entries:[],draft:null,goal:null,mobility:null,plans:[],list:[],title:'',fav:[],rest:60}))render()})
  bind('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,...db})],{type:'application/json'}));a.download='forma-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
- if(draft&&route==='edzes'){const clock=()=>{if($("#rest")){const sec=Math.ceil((draft.until-Date.now())/1000);$("#rest").textContent=sec>0?"Pihenő · "+sec+" mp":""}const s=Math.max(0,Math.floor((Date.now()-draft.start)/1000));$('output').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};clock();tick=setInterval(clock,1000)}
+ if(draft&&route==='edzes'){const clock=()=>{const mins=$('#finish [name=minutes]');if(mins&&!mins.dataset.manual&&document.activeElement!==mins)mins.value=Math.max(1,Math.ceil((Date.now()-draft.start)/60000));if($("#rest")){const sec=Math.ceil((draft.until-Date.now())/1000);$("#rest").textContent=sec>0?"Pihenő · "+sec+" mp":""}const s=Math.max(0,Math.floor((Date.now()-draft.start)/1000));$('output').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};clock();tick=setInterval(clock,1000)}
 }
 function setLabel(s){return esc(s.move)+' · '+s.reps+' × '+s.weight+' kg'}
 window.onhashchange=()=>{render();scrollTo(0,0)}
