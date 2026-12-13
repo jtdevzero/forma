@@ -13,14 +13,14 @@ export function live({db,esc,save,render,say}){
   reps.value=s.reps
   weight.value=s.weight
   reps.focus()
-  say('Értékek átvéve. Mentés előtt módosíthatod őket.')
+  panel.querySelector('[role=status]').textContent='Átvéve · mentés előtt módosítható.'
  }
  function refresh(){
   const name=normalize(move.value),x=index.get(name)
   const names=x?x.slice(1,3):[name]
   const last=pastSessions(db.entries,names)[0]
   panel.innerHTML=(x?'<button id="info" type="button">'+picture(x[0])+'<span>'+esc(x[1])+' ↗<small>'+esc(x[3])+' · '+esc(x[4])+'</small></span></button>':'')+
-   (last?'<div class="previous"><small>Legutóbb · '+esc(last.date)+'</small><p>Válassz egy sorozatot az értékek átvételéhez.</p><div>'+last.sets.map((s,i)=>'<button type="button" data-reuse="'+i+'">'+s.reps+' × '+s.weight+' kg</button>').join('')+'</div></div>':'')
+   (last?'<div class="previous"><small>Legutóbb · '+esc(last.date)+'</small><p role="status">Válassz egy sorozatot az értékek átvételéhez.</p><div>'+last.sets.map((s,i)=>'<button type="button" data-reuse="'+i+'">'+s.reps+' × '+s.weight+' kg</button>').join('')+'</div></div>':'')
   if(x)panel.querySelector('#info').onclick=()=>inspector(x,{db,esc})
   panel.querySelectorAll('[data-reuse]').forEach(b=>b.onclick=()=>fill(last.sets[+b.dataset.reuse]))
  }
