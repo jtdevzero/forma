@@ -1,3 +1,4 @@
+import {photos} from './photos.js'
 import {toolsView,intervals} from './hub.js'
 let snapshot,alarm
 function refreshed(){snapshot=localStorage.getItem(key)}
@@ -98,6 +99,7 @@ function render(){
  bind('previous',restorePrevious)
  bind('undo',restorePrevious)
  toolsView(ctx,route)
+ if(route==='haladas')photos(today,say)
  planner.mount()
  metrics?.mount()
  bind('welcome',()=>welcome(ctx))

@@ -79,3 +79,11 @@ test('Atlasz, foglalt nap, rotáció és terhelés',()=>{
 
 import {totals} from './hub.js'
 test('Külső terhelés',()=>assert.deepEqual(totals([{minutes:22,sets:[{weight:5,reps:8},{weight:0,reps:12}]}]),{minutes:22,sessions:1,volume:40,sets:2}))
+
+import {seal,open} from './photos.js'
+test('Fotófájl visszaállítása és téves jelszó elutasítása',async()=>{
+ const data=new Uint8Array([5,2,7])
+ const file=await (await seal(data,'test-photo-password')).arrayBuffer()
+ assert.deepEqual(new Uint8Array(await open(file,'test-photo-password')),data)
+ await assert.rejects(open(file,'test-wrong-password'))
+})

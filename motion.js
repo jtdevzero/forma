@@ -1,6 +1,11 @@
+const variants={'Barbell_Curl':'Dumbbell_Bicep_Curl','EZ-Bar_Curl':'Dumbbell_Bicep_Curl','Hammer_Curls':'Dumbbell_Bicep_Curl','Chin-Up':'Pullups','Push-Ups_-_Close_Triceps_Position':'Pushups','Close-Grip_Barbell_Bench_Press':'Barbell_Bench_Press_-_Medium_Grip','Standing_Military_Press':'Dumbbell_Shoulder_Press'}
 // Planar forward kinematics. Each link has fixed length, angles are in degrees.
-export const motions=['Pushups','Pullups','Dumbbell_Bench_Press','Barbell_Bench_Press_-_Medium_Grip','Crunches','Bodyweight_Squat','Barbell_Squat','Dumbbell_Bicep_Curl','Side_Lateral_Raise','Dumbbell_Shoulder_Press','Leg_Extensions']
+export const motions=[...Object.keys(variants),'Pushups','Pullups','Dumbbell_Bench_Press','Barbell_Bench_Press_-_Medium_Grip','Crunches','Bodyweight_Squat','Barbell_Squat','Dumbbell_Bicep_Curl','Side_Lateral_Raise','Dumbbell_Shoulder_Press','Leg_Extensions']
 export function motion(dialog,kind){
+ if(Object.hasOwn(variants,kind)){
+  kind=variants[kind]
+  const note=document.createElement('p');note.textContent='Mozgáscsalád szemléltetése. A fogás, a testhelyzet és az eszköz eltérhet.';dialog.querySelector('#demo')?.before(note)
+ }
  const canvas=dialog.querySelector('#demo')
  if(!canvas)return
  const ctx=canvas.getContext('2d'),toggle=dialog.querySelector('#play'),slider=dialog.querySelector('#phase')
