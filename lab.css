@@ -103,3 +103,20 @@ main article{border-top:2px solid color-mix(in srgb,var(--a) 36%,#233138)}
 .achieved{color:#c7ff35;background:#213218}
 #builder p{margin:0}#suggest label{display:block;margin-bottom:14px}
 #suggest select{max-width:100%}#interval{line-height:1.75}#sync-move{margin-bottom:14px}
+#dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:14px 0}
+#dates button{padding:0;min-width:0;font-size:14px;min-height:44px}
+#dates .now{outline:2px solid var(--a)}
+#dates .planned{background:var(--a);color:#101416}
+.agenda{max-width:680px;margin:12px auto 24px}
+.agenda .row{justify-content:space-between}
+#report progress{width:100%;height:8px;display:block;accent-color:var(--a)}
+#report select,#builder select,#suggest select{min-width:0;max-width:100%}
+#suggest label{min-width:0;display:block}
+header button{padding:4px 10px}
+html.day{background:#edf1f3;color:#162120;color-scheme:light;--a:#b6ed3e;--dim:#4d6265;--line:#c8d6d5}
+.day :is(article,dialog,nav,input,select,textarea,details,fieldset,button:not(.cta):not(.planned):not([aria-pressed=true])){background:#fff;color:#152523}
+.day :is(article,dialog,nav) :is(h2,h3,p,label,small,summary,a:not(.cta),strong,b,span){color:#243d37}
+.day .cover,.day .cover p{color:white}
+.day .brand{color:#152523}
+@media print{body{padding:0}body>*:not(main),main>*:not(#report),#maxrep,#report h3,#printout{display:none!important}html,body,#report,#report *{background:white!important;color:black!important;overflow:visible!important}}
+#phase:not(:empty){font-size:clamp(20px,4vw,36px);font-weight:750;margin:20px auto;font-variant-numeric:tabular-nums}#rest:not(:empty){width:135px;aspect-ratio:1;border:5px solid currentColor;border-radius:50%;display:grid;place-items:center;text-align:center;margin:auto}.day #rest{color:#375814}#tempo[hidden],#stopTempo[hidden]{display:none}.compare{display:grid;grid-template-columns:1fr 1fr;gap:6px}.compare canvas{width:100%;height:auto}.compare+button[hidden]{display:none}
