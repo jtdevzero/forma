@@ -20,6 +20,7 @@ jobs:
           python3 -m http.server 8090 --bind 127.0.0.1 --directory "$RUNNER_TEMP/web" &
           node anatomy.mjs
           node recovery.mjs
+          node qa-catalog.mjs
           node browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
