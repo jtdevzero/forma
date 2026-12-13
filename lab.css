@@ -119,3 +119,4 @@ html.day{background:#edf1f3;color:#162120;color-scheme:light;--a:#b6ed3e;--dim:#
 .day .cover,.day .cover p{color:white}
 .day .brand{color:#152523}
 @media print{body{padding:0}body>*:not(main),main>*:not(#report),#maxrep,#report h3,#printout{display:none!important}html,body,#report,#report *{background:white!important;color:black!important;overflow:visible!important}}
+#phase:not(:empty){font-size:clamp(20px,4vw,36px);font-weight:750;margin:20px auto;font-variant-numeric:tabular-nums}#rest:not(:empty){width:135px;aspect-ratio:1;border:5px solid currentColor;border-radius:50%;display:grid;place-items:center;text-align:center;margin:auto}.day #rest{color:#375814}#tempo[hidden],#stopTempo[hidden]{display:none}

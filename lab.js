@@ -1,4 +1,4 @@
-import {toolsView} from './hub.js'
+import {toolsView,intervals} from './hub.js'
 let snapshot,alarm
 function refreshed(){snapshot=localStorage.getItem(key)}
 function stale(){if(localStorage.getItem(key)===snapshot)return false;say('Másik ablakban változott a napló. Frissíts mentés előtt.');return true}
@@ -101,11 +101,12 @@ function render(){
  planner.mount()
  metrics?.mount()
  bind('welcome',()=>welcome(ctx))
+ if(route==='edzes'&&!draft)closeView=intervals(ctx)
  if(draft&&route==='edzes')live({db,esc,save,render,say})
  if(extra){tick=extra.mount();if(extra.close)closeView=extra.close}
  bind('alarm',async()=>{try{alarm??=new AudioContext();await alarm.resume();signal();say('Jelzés aktív ebben az ablakban.')}catch{say('Hangjelzés nem támogatott.')}})
  let ringing=!!(draft?.until>Date.now())
- bind('start',()=>{if(save({draft:{start:Date.now(),sets:[]}}))render()})
+ bind('start',()=>{say('');if(save({draft:{start:Date.now(),sets:[]}}))render()})
  bind('cancel',()=>{if(confirm('Elveted a folyamatban lévő edzést?')&&save({draft:null}))render()})
  bind('sync-move',()=>{if(sequence(draft))render()})
  form('set',v=>{if(timed&&!sequence(draft))return say('Lejárt az időkeret. Zárd le az edzést.');if(!v.move.trim())return say('Adj nevet a gyakorlatnak.');if(save({draft:{...draft,until:Date.now()+delay(draft),sets:[...sets,{move:v.move.trim(),reps:+v.reps,weight:+v.weight,rpe:v.rpe===''?null:+v.rpe,rir:v.rir===''?null:+v.rir}]}}))render()})
@@ -125,7 +126,7 @@ function render(){
    if(confirm(next.entries.length+' bejegyzés és '+next.plans.length+' terv. Lecseréled az összes helyi adatot, az aktív edzést is?')&&save(next)){render();say('Napló visszaállítva.')}
   }catch{say('Érvénytelen mentés. A napló változatlan.')}
  }
- bind('reset',()=>{if(confirm('A napló, a tervek, a mérések és a helyi biztonsági mentés végleg törlődik. Folytatod?')){try{if(stale())return;localStorage.removeItem(historyKey);localStorage.removeItem(key);refreshed();db=empty();hasCopy=false;undoReady=false;render()}catch{say('Nem sikerült a törlés.')}}})
+ bind('reset',()=>{if(confirm('A napló, a tervek, a mérések és a helyi biztonsági mentés végleg törlődik. Folytatod?')){try{if(stale())return;sessionStorage.removeItem("forma.interval");localStorage.removeItem(historyKey);localStorage.removeItem(key);refreshed();db=empty();hasCopy=false;undoReady=false;render()}catch{say('Nem sikerült a törlés.')}}})
  bind('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...db,version:2})],{type:'application/json'}));a.download='forma-'+day(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
  if(draft&&route==='edzes'){const clock=()=>{
  if(timed){

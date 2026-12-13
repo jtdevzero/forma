@@ -74,3 +74,40 @@ export function toolsView({db,day,today,esc,field,save,say,render},route){
   }
  })
 }
+
+export function intervals({db,field,save,day,say,render}){
+ const host=document.createElement('article')
+ host.innerHTML='<small>KARDIÓ / INTERVALLUM</small><h2>Váltott tempó</h2><form id="tempo"><label>Mozgás<input required maxlength="45" name="activity" value="Futás"></label>'+field('Körök','cycles',1,30,1,6)+'<div class="row">'+field('Munka (mp)','work',1,600,1,30)+field('Lazítás (mp)','pause',0,600,1,15)+'</div><button>Indítás</button></form><div id="phase" role="status"></div><button hidden id="stopTempo">Leállítás</button>'
+ document.querySelector('main').append(host)
+ const form=host.querySelector('form'),phase=host.querySelector('#phase'),stop=host.querySelector('#stopTempo')
+ let clock
+ function reset(){clearInterval(clock);form.hidden=false;stop.hidden=true;phase.textContent=''}
+ stop.onclick=()=>{reset();sessionStorage.removeItem('forma.interval')}
+ function play(data){
+  const {start,activity,work,pause,cycles}=data, length=work+pause,total=cycles*length-pause
+  form.hidden=true;stop.hidden=false
+  const tick=()=>{
+   const elapsed=Math.max(0,Math.floor((Date.now()-start)/1000)),pos=elapsed%length
+   if(elapsed>=total){
+    clearInterval(clock)
+    phase.innerHTML='<h2>Kész</h2><button>Edzés mentése</button>'
+    phase.querySelector('button').onclick=()=>{
+     if(save({entries:[{date:day(new Date()),type:'train',minutes:Math.ceil(total/60),sets:[{move:'Kardió · '+activity,reps:cycles,weight:0} ]},...db.entries]})){
+      sessionStorage.removeItem('forma.interval');render();say('Kardió mentve · az ismétlés a körök számát jelöli.')
+     }
+    }
+    return
+   }
+   phase.textContent=activity+' · '+(Math.floor(elapsed/length)+1)+' / '+cycles+' · '+(pos<work?'Munka ':'Lazítás ')+((pos<work?work:length)-pos)+' mp'
+  }
+  clock=setInterval(tick,250);tick()
+ }
+ form.onsubmit=e=>{
+  e.preventDefault();const f=form.elements
+  if(!f.activity.value.trim())return
+  const data={start:Date.now(),activity:f.activity.value.trim(),work:+f.work.value,pause:+f.pause.value,cycles:+f.cycles.value}
+  sessionStorage.setItem('forma.interval',JSON.stringify(data));play(data)
+ }
+ try{const data=JSON.parse(sessionStorage.getItem('forma.interval'));if(data)play(data)}catch{}
+ return ()=>clearInterval(clock)
+}
