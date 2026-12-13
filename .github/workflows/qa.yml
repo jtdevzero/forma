@@ -1,5 +1,5 @@
 name: Obsidian QA
-on: [push]
+on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -35,3 +35,28 @@ jobs:
         with:
           name: obsidian
           path: '*.png'
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: public
+  publish:
+    needs: browser
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api repos/$GITHUB_REPOSITORY/pages --jq .build_type)" = workflow ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Select GitHub Actions in Settings > Pages, then rerun this workflow"
+          fi
+      - uses: actions/deploy-pages@v4
+        if: steps.check.outputs.ready == 'true'
