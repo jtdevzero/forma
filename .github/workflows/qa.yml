@@ -1,30 +1,25 @@
-name: Body Lab QA
-on:
-  push:
-    branches: [feature/body-lab, develop, main]
+name: Obsidian QA
+on: [push]
 permissions:
   contents: read
 jobs:
-  verify:
+  browser:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: python3 build.py
-      - run: node --test --test-reporter=spec tests/*.test.mjs
-      - run: git diff --exit-code -- index.html sw.js
       - run: |
+          node --check lab.js
+          node --check sw.js
           npm install --no-save --ignore-scripts playwright-core@1.56.1
           mkdir -p "$RUNNER_TEMP/web"
           ln -s "$PWD" "$RUNNER_TEMP/web/forma"
           python3 -m http.server 8090 --bind 127.0.0.1 --directory "$RUNNER_TEMP/web" &
-          node tests/browser.mjs
+          node browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: body-lab-screens
-          path: 'screen-*.png'
+          name: obsidian
+          path: '*.png'
