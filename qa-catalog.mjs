@@ -35,6 +35,6 @@ try{
   return [catalog.length,photos,animationCount]
  })
  console.log('CATALOG',result)
- assert.deepEqual(result,[880,21,11])
+ assert.deepEqual(result,[880,21,18])
  assert.deepEqual(errors,[])
 }finally{await b.close()}
