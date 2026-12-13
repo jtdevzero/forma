@@ -76,3 +76,6 @@ test('Atlasz, foglalt nap, rotáció és terhelés',()=>{
  assert.match(plans[3].name,/Láb/)
  assert.ok(proposals(p).options.length>24)
 })
+
+import {totals} from './hub.js'
+test('Külső terhelés',()=>assert.deepEqual(totals([{minutes:22,sets:[{weight:5,reps:8},{weight:0,reps:12}]}]),{minutes:22,sessions:1,volume:40,sets:2}))
