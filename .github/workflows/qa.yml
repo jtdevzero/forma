@@ -13,6 +13,7 @@ jobs:
       - run: |
           node --check lab.js
           node --test tests.mjs
+          node media.mjs
           node --check sw.js
           npm install --no-save --ignore-scripts playwright-core@1.56.1
           mkdir -p "$RUNNER_TEMP/web"
@@ -34,7 +35,9 @@ jobs:
         if: always()
         with:
           name: obsidian
-          path: '*.png'
+          path: |
+            *.png
+            media-report.json
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

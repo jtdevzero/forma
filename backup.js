@@ -23,7 +23,7 @@ export function parseBackup(text){
  const mobility=m==null?null:{move:str(m.move),total:num(m.total,1000,3600000),left:num(m.left,0,m.total),end:num(m.end,0,Date.now()+86400000)}
  const measures=arr(x.measures??[],v=>({date:date(v.date),fat:v.fat===null?null:num(v.fat,0,100,false),waist:v.waist===null?null:num(v.waist,1,500,false)}))
  requireValue(measures.every(v=>v.fat!==null||v.waist!==null))
- const profile=x.profile==null?null:{goal:num(x.profile.goal,0,2),place:str(x.profile.place,20),gear:arr(x.profile.gear,s=>str(s,40),4)}
+ const profile=x.profile==null?null:{goal:num(x.profile.goal,0,2),place:str(x.profile.place,20),gear:arr(x.profile.gear,s=>str(s,40),20)}
  return {version:2,profile,measures,mobility,entries:arr(x.entries,entry),goal:x.goal===null?null:num(x.goal,1,99),plans:arr(x.plans??[],plan,1000),list:steps(x.list??[]),fav:arr(x.fav??[],s=>str(s,160),2000),title:str(x.title??'',60),rest:num(x.rest??60,0,3600),draft:d===null?null:{start:num(d.start,0,Date.now()+86400000),until:num(d.until??0,0,Date.now()+86400000),sets:arr(d.sets,set),plan:d.plan?plan(d.plan):null}}
 }
 export function csv(entries){

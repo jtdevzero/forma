@@ -1,4 +1,7 @@
-# FORMA · BODY LAB 3.0 alpha
+# FORMA · Body Lab 4.0 beta
+
+A programgenerátor az atlasz felszerelés, szint, felosztás és kategória szerint elérhető elemeiből válogat. A heti többlet és az előzményalapú +1 összeadódik. A foglalt nap kimarad, a rotáció a következő szabad napon folytatódik. A riport nyomtatáskor PDF-be menthető. A kardió körszáma ismétlésként szerepel. A titkosított fotófájlok külön kezelendők, a JSON nem tartalmazza őket. Az időzítő csak megnyitott fülben jelez. A többablakos védelem elavult állapotot ellenőriz, egyidejű szerkesztéshez nincs tranzakciós zárolás. A napló továbbra is helyi, nincs felhőszinkron és AI szolgáltatás. A CI obsidian mellékletében media-report.json mutatja a lefedettséget. A mozgáscsaládok szemléltető jellegűek.
+
 
 Új, önálló alkalmazás. A korábbi FORMA kiadások adatait nem olvassa. A helyi napló kulcsa obsidian.journal.1. JSON-visszaállítás megerősítéssel, CSV-napló. A visszatöltés legfeljebb 8 MB-os mentést fogad. A böngészőben tárolt adatokhoz azonos eredetű szkriptek hozzáférhetnek. A többablakos szerkesztés nem támogatott.
 
