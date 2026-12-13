@@ -3,27 +3,28 @@ on:
   push:
     branches: [feature/body-lab, develop, main]
 permissions:
-  contents: write
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: python3 build.py
-      - if: github.ref == 'refs/heads/feature/body-lab'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git add index.html sw.js
-          if ! git diff --cached --quiet; then
-            git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m 'build: regenerate shell and offline cache digest'
-            gh auth setup-git
-            git push origin HEAD:feature/body-lab
-          fi
       - run: node --test --test-reporter=spec tests/*.test.mjs
       - run: git diff --exit-code -- index.html sw.js
+      - run: |
+          npm install --no-save --ignore-scripts playwright-core@1.56.1
+          mkdir -p "$RUNNER_TEMP/web"
+          ln -s "$PWD" "$RUNNER_TEMP/web/forma"
+          python3 -m http.server 8090 --bind 127.0.0.1 --directory "$RUNNER_TEMP/web" &
+          node tests/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: body-lab-screens
+          path: 'screen-*.png'

@@ -1,3 +1,4 @@
+import {createHash as gitHash} from 'node:crypto';
 /* A tartalom és a build ellenőrzése: séma, hivatkozások, ábrák, generált fájlok. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -64,7 +65,7 @@ test('build: a generált index.html és sw.js egyezik a forrással, szigorú CSP
   assert.deepEqual(after, before, 'futtasd: python3 forma2/build.py');
   assert.match(after[0], /Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval';/);
   assert.doesNotMatch(after[0], /'unsafe-inline'|'unsafe-eval'/);
-  assert.match(after[1], /const VENDOR = 'forma2-vendor-[0-9a-f]{10}'/);
+  assert.match(after[1], /const VENDOR = 'forma3-vendor-[0-9a-f]{10}'/);
   assert.doesNotMatch(after[1], /addAll\(PRECACHE\)\)\.then\(\(\) => self\.skipWaiting\(\)\)/, 'frissítéskor nem lehet automatikus worker-csere');
   assert.match(after[1], /e\.data\.type === 'SKIP_WAITING'/, 'jóváhagyott frissítési üzenet szükséges');
   const list = JSON.parse(after[1].match(/const PRECACHE = (\[[\s\S]*?\]);/)[1]);
@@ -83,10 +84,11 @@ test('biztonság: a felület nem ír HTML-t szövegből', () => {
   }
 });
 
-test('pózbecslő: a vendorolt fájlok megegyeznek a Kanyaréval (egy forrás, két másolat)', () => {
+test('pózbecslő: a fájlok egyeznek a rögzített forrással', () => {
   for (const f of ['vision_bundle.mjs', 'pose_landmarker_lite.task', 'wasm/vision_wasm_internal.wasm', 'wasm/vision_wasm_internal.js']) {
-    const a = readFileSync(new URL('vendor/mediapipe/' + f, root)), b = readFileSync(new URL('../kanyar/vendor/mediapipe/' + f, root));
-    assert.ok(a.equals(b), f);
+    const a = readFileSync(new URL('vendor/mediapipe/' + f, root));
+    const expected = {"README.md":"b0dfdbefabb538fa8154baad99c38540b431b2f2","pose_landmarker_lite.task":"09576a930167d58ba3cd759a1521a1f7b159b0f2","vision_bundle.mjs":"053cb3a3628ee20532e3381b6d706219521b232a","wasm/vision_wasm_internal.js":"b1e5e878f984a3a3374f55722f2b48df383bbc97","wasm/vision_wasm_internal.wasm":"c783b58596884c75ecce6a9801efa074aaf662ec"};
+    assert.equal(gitHash('sha1').update('blob '+a.length+'\0').update(a).digest('hex'),expected[f],f);
   }
 });
 
@@ -114,7 +116,7 @@ test('fejlécképek: minden CSS-ben hivatkozott kép létezik, 150 kB alatti, é
   assert.ok(refs.length >= 8);
   for (const r of refs) { assert.ok(existsSync(new URL(r, root)), r); assert.ok(readFileSync(new URL(r, root)).length < 150 * 1024, r + ' túl nagy'); }
   const sw = readFileSync(new URL('sw.js', root), 'utf8');
-  assert.match(sw, /const ART = 'forma2-art-[0-9a-f]{10}'/);
+  assert.match(sw, /const ART = 'forma3-art-[0-9a-f]{10}'/);
   assert.match(sw, /\/assets\/art\//);
   for (const f of readdirSync(new URL('assets/art/', root))) assert.ok(refs.includes('assets/art/' + f), 'nem használt kép: ' + f);
 });

@@ -27,7 +27,7 @@ test('fájdalom elöl, linkkel; minden megfigyelésnek van bizonyítéka', () =>
 
 test('a hét napja nyári időszámítási váltáskor is helyes', () => {
   // Europe/Budapest: a vasárnapi 25 órás nap végén sem keletkezhet 7. hétköznap.
-  const code = `import { generateLocalInsights } from './forma/js/core/coach-rules.js';
+  const code = `import { generateLocalInsights } from './js/core/coach-rules.js';
     const now = new Date(2026,9,25,23,30).getTime();
     const p = {start: now - 20*86400000,done: 1,ratings:{}};
     const items = [{id:'w',kind:'workout',date:now-86400000}];
