@@ -1,0 +1,24 @@
+function requireValue(ok){if(!ok)throw Error('Érvénytelen FORMA-mentés')}
+function num(x,min,max,int=true){requireValue(Number.isFinite(x)&&x>=min&&x<=max&&(!int||Number.isInteger(x)));return x}
+function str(x,max=70){requireValue(typeof x==='string'&&x.length<=max);return x}
+function date(x){requireValue(/^\d{4}-\d{2}-\d{2}$/.test(str(x))&&new Date(x).toISOString().slice(0,10)===x);return x}
+function arr(x,fn,max=50000){requireValue(Array.isArray(x)&&x.length<=max);return x.map(fn)}
+const set=x=>({move:str(x.move),reps:num(x.reps,1,999),weight:num(x.weight,0,2000,false)})
+const steps=x=>arr(x,a=>({move:str(a.move),reps:num(a.reps,1,999),kg:num(a.kg,0,2000,false),count:num(a.count,1,30)}),40)
+function plan(x){requireValue(x.items.length>0);return {name:str(x.name,60),items:steps(x.items),date:x.date?date(x.date):'',rest:num(x.rest,0,3600)}}
+function entry(x){
+ const base={date:date(x.date),type:x.type}
+ if(x.type==='train')return {...base,minutes:num(x.minutes,1,1440),sets:arr(x.sets,set)}
+ if(x.type==='mass')return {...base,kg:num(x.kg,1,1000,false)}
+ requireValue(x.type==='rest')
+ return {...base,sleep:num(x.sleep,0,24,false),energy:num(x.energy,1,5)}
+}
+export function parseBackup(text){
+ const x=JSON.parse(text),d=x.draft
+ requireValue(x.version===1&&Object.hasOwn(x,'draft')&&Object.hasOwn(x,'goal'))
+ return {entries:arr(x.entries,entry),goal:x.goal===null?null:num(x.goal,1,99),plans:arr(x.plans??[],plan,1000),list:steps(x.list??[]),fav:arr(x.fav??[],s=>str(s,160),2000),title:str(x.title??'',60),rest:num(x.rest??60,0,3600),draft:d===null?null:{start:num(d.start,0,Date.now()+86400000),until:num(d.until??0,0,Date.now()+86400000),sets:arr(d.sets,set),plan:d.plan?plan(d.plan):null}}
+}
+export function csv(entries){
+ const cell=x=>{let s=String(x);if(/^[\s\x00-\x1f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+ return '\ufeff'+[['Dátum','Típus','Edzés (perc)','Gyakorlat','Ismétlés','Plusz súly (kg)','Alvás','Energia','Testtömeg (kg)'],...entries.flatMap(x=>(x.sets||[{}]).map((s,i)=>[x.date,x.type,i?'':x.minutes??'',s.move??'',s.reps??'',s.weight??'',x.sleep??'',x.energy??'',x.kg??'']))].map(row=>row.map(cell).join(';')).join('\r\n')
+}
