@@ -39,7 +39,7 @@ export function toolsView({db,day,today,esc,field,save,say,render},route){
   draw()
  }
  if(route==='haladas'){
-  $('main').insertAdjacentHTML('afterbegin','<article id="report"><small>FORMA / TELJESÍTMÉNY</small><h2>Edzésriport</h2><div class="row"><select aria-label="Időszak" id="period"><option value="7">7 nap</option><option value="30">30 nap</option><option value="90">90 nap</option></select>'+button('printout','Nyomtatás / PDF')+'</div><div id="numbers"></div><h3>Becsült 1RM · Epley</h3><form id="maxrep"><div class="row">'+field('Súly (kg)','kg',0.01,2000,.01,50)+field('Ismétlés','n',1,10,1,5)+'</div><button>Számítás</button> <strong id="answer"></strong></form></article>')
+  $('main').insertAdjacentHTML('afterbegin','<article id="report"><small>FORMA / TELJESÍTMÉNY</small><h2>Edzésriport</h2><div class="row"><select aria-label="Időszak" id="period"><option value="7">7 nap</option><option value="30">30 nap</option><option value="90">90 nap</option></select>'+button('printout','Nyomtatás / PDF')+'</div><div id="numbers"></div><h3>Becsült 1RM · Epley</h3><form id="maxrep"><div class="row">'+field('Súly (kg)','estimateKg',0.01,2000,.01,50)+field('Ismétlés','n',1,10,1,5)+'</div><button>Számítás</button> <strong id="answer"></strong></form></article>')
   $('#printout').onclick=()=>window.print()
   function update(){
    const span=+$('#period').value,d=new Date(today+'T12:00:00')
@@ -55,7 +55,7 @@ export function toolsView({db,day,today,esc,field,save,say,render},route){
    $('#numbers').innerHTML='<p>'+start+' – '+today+'</p><h2>'+t.sessions+' edzés · '+t.minutes+' perc</h2><p>'+t.sets+' sorozat · '+t.volume+' kg külső terhelés</p><p>Előző időszak · '+prev.sessions+' edzés · '+prev.volume+' kg</p>'+[...groups.values()].sort((a,b)=>b.volume-a.volume).map(g=>'<p>'+esc(g.name)+' · '+g.count+' sorozat · '+Math.round(g.volume)+' kg<progress max="'+Math.max(1,t.volume)+'" value="'+g.volume+'"></progress></p>').join('')
   }
   $('#period').onchange=update;update()
-  $('#maxrep').onsubmit=e=>{e.preventDefault();const f=e.target.elements,n=+f.n.value;$('#answer').textContent=(+f.kg.value*(n===1?1:1+n/30)).toFixed(1)+' kg'}
+  $('#maxrep').onsubmit=e=>{e.preventDefault();const f=e.target.elements,n=+f.n.value;$('#answer').textContent=(+f.estimateKg.value*(n===1?1:1+n/30)).toFixed(1)+' kg'}
  }
  document.querySelectorAll('[data-remove]').forEach(b=>{
   const i=+b.dataset.remove,x=db.entries[i]
