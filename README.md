@@ -18,3 +18,6 @@ A testtérkép saját, sematikus térbeli geometria, az atlasz szűrésére szol
 
 ## Heti program és mobilitás
 A Tervezőből 1–12 hétre oszthatók be a kiválasztott sablonok. A foglalt dátumok kimaradnak, a sorrend ilyenkor nem lép tovább. A kedvencekből készülő sablonokhoz az ismétlésszámot és a pihenőt a felhasználó adja meg. A Pihenés oldalon az atlasz nyújtás kategóriájából választható időzített gyakorlat. A mobilitást a napló az erősítő edzésektől elkülönítve tárolja.
+
+## Vizuális frissítés
+A sprint.webp generált sportillusztráció, az alkalmazással együtt kerül az offline gyorsítótárba. A Ma nézet a hétfővel kezdődő hét mentett edzéseit, perceit és sorozatait mutatja. A Beosztva mező az adott hétre dátumozott tervek száma. Az atlasz izomcsoport-gombjai a sematikus ábra megfelelő nézetére ugranak.
