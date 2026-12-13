@@ -1,5 +1,5 @@
 // Orthographic projection of a schematic articulated figure. Coordinates are arbitrary.
-export function bodyMap(canvas,select){
+export function bodyMap(canvas,select,preview=null){
  const ctx=canvas.getContext('2d'),parts=[]
  const piece=(group,x,y,z,w,h,d)=>parts.push({group,x,y,z,w,h,d})
  piece('',0,40,0,24,32,24)
@@ -31,24 +31,26 @@ export function bodyMap(canvas,select){
   add('',31,444,12,14,12,28)
  }
  let drawn=[],angle=0
- const rotation=document.querySelector('#turn'),zoom=document.querySelector('#zoom')
+ const rotation=preview?{value:preview.angle}:document.querySelector('#turn'),zoom=preview?{value:1}:document.querySelector('#zoom')
  function draw(){
   angle=Number(rotation.value)*Math.PI/180
   const c=Math.cos(angle),s=Math.sin(angle),k=+zoom.value
   ctx.clearRect(0,0,420,500)
   drawn=parts.map(p=>({...p,X:210+k*(p.x*c+p.z*s),Y:250+k*(p.y-230),Z:p.z*c-p.x*s,W:k*Math.hypot(p.w*c,p.d*s),H:k*p.h})).sort((a,b)=>a.Z-b.Z)
-  document.querySelector('#region').textContent=select.value||'Minden izomcsoport'
+  if(!preview)document.querySelector('#region').textContent=select.value||'Minden izomcsoport'
   ctx.strokeStyle='#344145';ctx.lineWidth=.6
   for(let y=25;y<500;y+=25){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(420,y);ctx.stroke()}
   for(const p of drawn){
    const active=p.group&&p.group===select.value
+   const secondary=preview&&p.group&&preview.secondary.includes(p.group)
    const grad=ctx.createRadialGradient(p.X-p.W*.32,p.Y-p.H*.35,0,p.X,p.Y,Math.max(p.W,p.H))
-   grad.addColorStop(0,active?'#e4ff91':'#87959c')
-   grad.addColorStop(1,active?'#719c13':'#1a242a')
+   grad.addColorStop(0,active?'#e4ff91':secondary?'#91d8ff':'#87959c')
+   grad.addColorStop(1,active?'#719c13':secondary?'#205597':'#1a242a')
    ctx.fillStyle=grad;ctx.strokeStyle='#101419';ctx.lineWidth=1.5
    ctx.beginPath();ctx.ellipse(p.X,p.Y,p.W,p.H,0,0,Math.PI*2);ctx.fill();ctx.stroke();if(active){ctx.save();ctx.clip();ctx.strokeStyle="#527e3080";ctx.lineWidth=.8;for(let i=-4;i<=4;i++){ctx.beginPath();ctx.moveTo(p.X,p.Y-p.H);ctx.quadraticCurveTo(p.X+i*p.W*.45,p.Y,p.X,p.Y+p.H);ctx.stroke()}ctx.restore()}
   }
  }
+ if(preview)return draw()
  rotation.oninput=zoom.oninput=draw
  select.addEventListener('input',draw)
  canvas.onclick=e=>{
