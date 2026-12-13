@@ -9,3 +9,5 @@
 .grid>div>article+article,main>article{margin-top:16px}
 #results{max-height:58vh;overflow:auto}#more{margin:8px 0}#plan label{font-size:14px}
 @media(max-width:740px){nav a{font-size:clamp(10px,3vw,13px)}.pick{font-size:14px}.filters select{font-size:14px}.exercise input{padding:6px}}
+
+.bar{display:grid;grid-template-columns:58px 1fr 50px;align-items:center;gap:12px;font-variant-numeric:tabular-nums;margin:7px 0}.bar b{text-align:right}canvas{display:block;width:min(100%,360px);margin:auto;background:radial-gradient(ellipse,#26383d,#101419 70%);cursor:crosshair}input[type=range]{accent-color:var(--a);padding:0}#body summary{color:var(--a)}

@@ -1,3 +1,4 @@
+import {bodyMap} from './body.js'
 import catalog from './catalog.js'
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 
@@ -17,7 +18,7 @@ export function studio({db,save,render,esc,card,field,form,bind,today,say}){
  const schedule=plans.map((p,i)=>[p,i]).sort(([a],[b])=>(a.date||'z').localeCompare(b.date||'z'))
  const panel=card('Edzéstervek',schedule.map(([p,i])=>'<small>'+(p.date===today?'Ma':esc(p.date||'Sablon'))+'</small>'+buttons(p,i)).join('')||'<p>Válassz gyakorlatokat az atlaszból. A mentett tervedet később újra elindíthatod.</p>')
  const editor=card('Új terv · '+list.length,list.length?'<form id="plan"><label>Terv neve<input name="title" required maxlength="60" value="'+esc(db.title||'')+'"></label>'+list.map((x,i)=>'<div class="exercise"><div class="row"><strong>'+esc(x.move)+'</strong><div>'+(i?'<button type="button" data-up="'+i+'" aria-label="Előrébb">↑</button>':'')+'<button type="button" data-drop="'+i+'" aria-label="Eltávolítás">×</button></div></div><div class="row">'+field('Sorozat','c'+i,1,30,1,x.count)+field('Ismétlés','r'+i,1,999,1,x.reps)+field('Kg','k'+i,0,2000,.01,x.kg)+'</div></div>').join('')+'<label>Pihenő (másodperc)<input name="rest" required type="number" min="0" max="3600" value="'+(db.rest??60)+'"></label><button type="submit">Terv mentése</button></form>':'<p>A + gombbal adhatsz gyakorlatokat a tervhez.</p>')
- const atlas=card('Gyakorlatatlasz','<label>Keresés magyar vagy angol névvel<input id="search" type="search" placeholder="pl. guggolás, squat"></label><div class="filters">'+select('muscle','Izomcsoport',3)+select('gear','Eszköz',4)+select('level','Szint',5)+select('category','Típus',6)+'</div><label><input id="stars" type="checkbox"> Kedvencek</label><p id="count"></p><div id="results"></div><button id="more">További találatok</button><p><a href="https://github.com/yuhonas/free-exercise-db/tree/eeaaab2f1ce627b2f543fc0ca3f4d7b2c13548d9" target="_blank" rel="noopener">Free Exercise DB ↗</a></p>')
+ const atlas=card('Gyakorlatatlasz','<details id="body"><summary>Forgatható testtérkép</summary><p>Sematikus ábra. Koppints egy területre az atlasz szűréséhez, vagy válassz izomcsoportot a listából.</p><canvas width="420" height="500" aria-label="Izomcsoportok"></canvas><div class="row"><label>Forgatás<input id="turn" type="range" min="0" max="360" value="0"></label><label>Nagyítás<input id="zoom" type="range" min="0.8" max="1.7" step="0.1" value="1"></label></div></details><label>Keresés magyar vagy angol névvel<input id="search" type="search" placeholder="pl. guggolás, squat"></label><div class="filters">'+select('muscle','Izomcsoport',3)+select('gear','Eszköz',4)+select('level','Szint',5)+select('category','Típus',6)+'</div><label><input id="stars" type="checkbox"> Kedvencek</label><p id="count"></p><div id="results"></div><button id="more">További találatok</button><p><a href="https://github.com/yuhonas/free-exercise-db/tree/eeaaab2f1ce627b2f543fc0ca3f4d7b2c13548d9" target="_blank" rel="noopener">Free Exercise DB ↗</a></p>')
  const view='<div class="grid"><div>'+atlas+'</div><div>'+editor+panel+'</div></div>'
  const $=s=>document.querySelector(s)
  function mount(){
@@ -41,6 +42,7 @@ export function studio({db,save,render,esc,card,field,form,bind,today,say}){
    all('add',i=>{if(list.length>=40)return say('Egy tervbe 40 gyakorlat fér.');update({list:[...list,{move:rows[i][1],count:1,reps:1,kg:0}]});say('Hozzáadva · '+rows[i][1])})
   }
   filter.forEach((id,i)=>{const el=$('#'+id),prop=i===5?'checked':'value';el[prop]=values[i];el.oninput=()=>{values[i]=el[prop];limit=12;results()}})
+  bodyMap($('canvas'),$('#muscle'))
   bind('more',()=>{limit+=12;results()})
   results()
   const plan=$('#plan')
