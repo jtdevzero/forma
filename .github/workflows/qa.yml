@@ -12,11 +12,15 @@ jobs:
           node-version: 24
       - run: |
           node --check lab.js
+          node --test tests.mjs
           node --check sw.js
           npm install --no-save --ignore-scripts playwright-core@1.56.1
           mkdir -p "$RUNNER_TEMP/web"
           ln -s "$PWD" "$RUNNER_TEMP/web/forma"
           python3 -m http.server 8090 --bind 127.0.0.1 --directory "$RUNNER_TEMP/web" &
+          node anatomy.mjs
+          node recovery.mjs
+          node qa-catalog.mjs
           node browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
