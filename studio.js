@@ -1,3 +1,4 @@
+import {inspector,picture} from './inspector.js'
 import {bodyMap} from './body.js'
 import catalog from './catalog.js'
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -37,7 +38,8 @@ export function studio({db,save,render,esc,card,field,form,bind,today,say}){
    const rows=catalog.filter(x=>clean(x.slice(1,4).join(' ')).includes(clean(values[0]))&&values.slice(1,5).every((v,i)=>!v||v===x[i+3])&&(!values[5]||fav.includes(x[0])))
    $('#count').textContent=rows.length+' találat · '+catalog.length+' gyakorlat'
    $('#more').hidden=rows.length<=limit
-   $('#results').innerHTML=rows.slice(0,limit).map((x,i)=>'<div class="pick"><div><small>'+esc(x[6])+'</small><br><strong>'+esc(x[1])+'</strong><br><button class="zone" data-map="'+i+'">'+esc(x[3])+' ↗</button><br><span>'+esc(x.slice(4,6).join(' · '))+'</span>'+(x[7]?'<br><span>Másodlagos · '+esc(x[7])+'</span>':'')+'</div><button aria-label="Kedvenc" aria-pressed="'+fav.includes(x[0])+'" data-star="'+i+'">'+(fav.includes(x[0])?'★':'☆')+'</button><button aria-label="Tervhez adás" data-add="'+i+'">+</button></div>').join('')
+   $('#results').innerHTML=rows.slice(0,limit).map((x,i)=>'<div class="pick"><div><button class="open-exercise" data-inspect="'+i+'">'+picture(x[0])+'<small>'+esc(x[6])+'</small><strong>'+esc(x[1])+' ↗</strong></button><button class="zone" data-map="'+i+'">'+esc(x[3])+' ↗</button><br><span>'+esc(x.slice(4,6).join(' · '))+'</span>'+(x[7]?'<br><span>Másodlagos · '+esc(x[7])+'</span>':'')+'</div><button aria-label="Kedvenc" aria-pressed="'+fav.includes(x[0])+'" data-star="'+i+'">'+(fav.includes(x[0])?'★':'☆')+'</button><button aria-label="Tervhez adás" data-add="'+i+'">+</button></div>').join('')
+   all('inspect',i=>inspector(rows[i],{db,esc,add:()=>$('[data-add="'+i+'"]').click(),map:()=>$('[data-map="'+i+'"]').click()}))
    all('map',i=>{
     const area=rows[i][3]
     $('#body').open=true
