@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone FORMA 2 test-app build. Does not modify the live forma/ tree.
+"""Standalone FORMA 3 test-app build. Does not modify the live forma/ tree.
 
 A forrás:  src/shell.html (az oldal váza), styles.css, js/ (ES-modulok), data/ (tartalom), icons/, vendor/ (pózbecslő).
 Ez a szkript állítja elő:
@@ -27,14 +27,14 @@ HEAD = f"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#8a1f6b">
+<meta name="theme-color" content="#101416">
 <meta name="description" content="Állapotfelmérés a korosztályodhoz mérve (mobilitás, hajlékonyság, erő, gyorsaság, egyensúly, állóképesség), és napi rövid, eszköz nélküli otthoni edzés. Az adataid a telefonodon maradnak.">
-<title>FORMA 2 ULTIMATE – tesztverzió</title>
+<title>FORMA 3 · BODY LAB</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="FORMA 2">
+<meta name="apple-mobile-web-app-title" content="FORMA 3">
 <link rel="stylesheet" href="styles.css">
 <link rel="preload" as="image" href="assets/forma-sunset.webp">
 __PRELOAD__<script type="module" src="js/ui/app.js"></script>
@@ -46,9 +46,9 @@ FOOT = "</body>\n</html>\n"
 SW = """/* Forma service worker. GENERÁLT FÁJL (forma/build.py), ne szerkeszd kézzel.
    Az app váza, a kód és a tartalom telepítéskor a gyorsítótárba kerül, így az app offline is működik.
    A pózbecslő (kb. 15 MB) csak a kamera első használatakor töltődik le, utána az is offline megy. */
-const SHELL = 'forma2-shell-__SHELL__';
-const VENDOR = 'forma2-vendor-__VENDOR__';
-const ART = 'forma2-art-__ART__';
+const SHELL = 'forma3-shell-__SHELL__';
+const VENDOR = 'forma3-vendor-__VENDOR__';
+const ART = 'forma3-art-__ART__';
 const PRECACHE = __LIST__;
 self.addEventListener('install', e => {
   /* Frissítéskor várakozunk, amíg a felhasználó jóváhagyja a váltást.
@@ -59,7 +59,7 @@ self.addEventListener('message', e => {
   if (e.data && e.data.type === 'SKIP_WAITING') e.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('forma2-') && k !== SHELL && k !== VENDOR && k !== ART).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('forma3-') && k !== SHELL && k !== VENDOR && k !== ART).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
@@ -108,7 +108,7 @@ def main():
     mods = static_closure(HERE / 'js' / 'ui' / 'app.js')
     preload = ''.join(f'<link rel="modulepreload" href="{m}">\n' for m in mods)
     (HERE / 'index.html').write_text(HEAD.replace('__PRELOAD__', preload) + shell_html.rstrip() + '\n' + FOOT, encoding='utf-8')
-    # FORMA 2 külön gyökérútvonal és Service Worker scope; nincs /forma/ módosítás.
+    # FORMA 3 külön gyökérútvonal és Service Worker scope; nincs /forma/ módosítás.
 
     shell = ['index.html', 'styles.css', 'manifest.webmanifest']
     shell += rel((HERE / 'icons').glob('*.*'))
@@ -137,7 +137,7 @@ def review_pack():
            "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">",
            '<title>Forma – szakmai átnézés</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#111}'
            'table{border-collapse:collapse;width:100%;margin:8px 0 18px}td,th{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top;font-size:13px}'
-           'h2{margin-top:32px;border-bottom:2px solid #8a1f6b}.q{color:#8a1f6b;font-weight:700}.box{border:1px dashed #999;min-height:40px;margin:4px 0 12px;padding:4px;color:#777}</style></head><body>',
+           'h2{margin-top:32px;border-bottom:2px solid #101416}.q{color:#101416;font-weight:700}.box{border:1px dashed #999;min-height:40px;margin:4px 0 12px;padding:4px;color:#777}</style></head><body>',
            '<!-- GENERÁLT FÁJL: a forma/build.py állítja elő a data/ mappából. Ne szerkeszd kézzel. -->',
            '<h1>Forma – szakmai átnézés</h1>',
            '<p>Ez a dokumentum a Forma alkalmazás normáit, tesztjeit, gyakorlatait és kímélő szabályait gyűjti össze gyógytornász vagy edző számára. '

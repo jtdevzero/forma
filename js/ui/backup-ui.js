@@ -1,3 +1,14 @@
+import { recordsCSV } from '../core/records-csv.js';
+import { getLocale } from './i18n.js';
+async function timelineCSV() {
+  try {
+    const file = new Blob([recordsCSV(await itemsAll())], {type:'text/csv;charset=utf-8'});
+    const url = URL.createObjectURL(file);
+    const a = h('a', {href:url,download:'forma-timeline.csv'});
+    try { document.body.append(a); a.click(); }
+    finally { a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000); }
+  } catch { toast(getLocale()==='en'?'CSV export failed.':'Sikertelen CSV-export.'); }
+}
 /* Mentés fájlba és küldés e-mailben / megosztással. Az app semmit nem küld magától: a telefon megosztó ablakában
    te választod ki, hova kerüljön (például a levelezőbe, csatolmányként). */
 import { h, toast } from './dom.js';
@@ -72,5 +83,5 @@ export async function backupSettingsBlock() {
   const last = await kvGet('lastBackup', null), persisted = await persistState();
   return h('div', null,
     h('p', { class: 'small muted' }, (last ? tr('Utolsó mentésletöltés indítása: {p0}. Ellenőrizd, hogy a fájl megvan.', { p0: fmt(last) }) : tr('Még nincs igazolt mentésfájlod.')) + (persisted === true ? tr(' A böngésző tartós tárolást engedélyezett.') : persisted === false ? tr(' A böngésző nem garantálja a tartós tárolást; a rendszeres mentés különösen fontos.') : '')),
-    h('div', { class: 'row' }, btn(tr('Küldés e-mailben'), shareBackup, 'primary'), btn(tr('Mentés fájlba'), downloadBackup)));
+    h('div', { class: 'row' }, btn(tr('Küldés e-mailben'), shareBackup, 'primary'), btn(tr('Mentés fájlba'), downloadBackup), btn(getLocale()==='en'?'Timeline · CSV':'Idővonal · CSV', timelineCSV)));
 }

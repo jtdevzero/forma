@@ -1,9 +1,9 @@
 /* Forma service worker. GENERÁLT FÁJL (forma/build.py), ne szerkeszd kézzel.
    Az app váza, a kód és a tartalom telepítéskor a gyorsítótárba kerül, így az app offline is működik.
    A pózbecslő (kb. 15 MB) csak a kamera első használatakor töltődik le, utána az is offline megy. */
-const SHELL = 'forma2-shell-f9618fee74';
-const VENDOR = 'forma2-vendor-9e417065c6';
-const ART = 'forma2-art-5de026015b';
+const SHELL = 'forma3-shell-f9618fee74';
+const VENDOR = 'forma3-vendor-9e417065c6';
+const ART = 'forma3-art-5de026015b';
 const PRECACHE = [
 "./",
 "index.html",
@@ -145,7 +145,7 @@ self.addEventListener('message', e => {
   if (e.data && e.data.type === 'SKIP_WAITING') e.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('forma2-') && k !== SHELL && k !== VENDOR && k !== ART).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('forma3-') && k !== SHELL && k !== VENDOR && k !== ART).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {

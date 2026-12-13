@@ -1,14 +1,14 @@
 {
-  "name": "FORMA 2 ULTIMATE – tesztverzió",
-  "short_name": "FORMA 2",
+  "name": "FORMA 3 · BODY LAB",
+  "short_name": "FORMA 3",
   "description": "Felméri a mobilitásod, hajlékonyságod, erőd, gyorsaságod, egyensúlyod és állóképességed a korosztályodhoz képest, és napi rövid, eszköz nélküli edzéssel fejleszt. Az adataid a telefonodon maradnak.",
   "lang": "hu",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#12081f",
-  "theme_color": "#8a1f6b",
+  "background_color": "#101416",
+  "theme_color": "#101416",
   "icons": [
     {
       "src": "icons/icon-192.png",

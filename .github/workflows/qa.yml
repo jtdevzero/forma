@@ -1,0 +1,29 @@
+name: Body Lab QA
+on:
+  push:
+    branches: [feature/body-lab, develop, main]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python3 build.py
+      - if: github.ref == 'refs/heads/feature/body-lab'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add index.html sw.js
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m 'build: regenerate shell and offline cache digest'
+            gh auth setup-git
+            git push origin HEAD:feature/body-lab
+          fi
+      - run: node --test --test-reporter=spec tests/*.test.mjs
+      - run: git diff --exit-code -- index.html sw.js

@@ -4,12 +4,12 @@
 import EN from './i18n-en.js';
 
 /* induláskor szinkron is beolvassuk (localStorage), hogy a modulok szintjén definiált szövegek is a jó nyelven készüljenek */
-let locale = (() => { try { return localStorage.getItem('forma-lang') === 'en' ? 'en' : 'hu'; } catch { return 'hu'; } })();
+let locale = (() => { try { return localStorage.getItem('forma3-lang') === 'en' ? 'en' : 'hu'; } catch { return 'hu'; } })();
 export const LOCALES = [['hu', 'Magyar'], ['en', 'English']];
 export const getLocale = () => locale;
 export function setLocale(l) {
   locale = l === 'en' ? 'en' : 'hu';
-  try { localStorage.setItem('forma-lang', locale); } catch { /* privát mód: csak a mentett beállítás számít */ }
+  try { localStorage.setItem('forma3-lang', locale); } catch { /* privát mód: csak a mentett beállítás számít */ }
   if (typeof document !== 'undefined') document.documentElement.lang = locale;
 }
 export function t(s, params) {

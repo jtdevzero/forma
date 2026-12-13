@@ -1176,3 +1176,20 @@ body { background: var(--bg) linear-gradient(180deg, var(--bg-2), var(--bg) 420p
 .hero.art-night-run, .art-banner.art-night-run { background-image: url(assets/art/night-run.webp); }
 .hero.art-plank, .art-banner.art-plank { background-image: url(assets/art/plank.webp); }
 .age-select { font-size: 1.25rem; font-variant-numeric: tabular-nums; max-width: 9rem; }
+
+/* BODY LAB 3 */
+html:root {--lab:#c4fa53;--lab-ink:#101416;--radius:18px}
+html:root:not([data-theme]),html:root[data-theme="dark"] {
+ color-scheme:dark;--bg:#101416;--bg-2:#141b1d;--surface:#1a2225;--text:#f4f7f5;--muted:#b3bfc3;--line:#374349;--accent:var(--lab);--accent-strong:#d6ff84;--accent-soft:#28391d;--accent-text:#101416;--title-b:#c4fa53;
+}
+html:root:not([data-theme]) body,html:root[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+#main .page>.hero{border-radius:24px;isolation:isolate;border:1px solid #425152;padding:clamp(20px,5vw,44px);box-shadow:none;background-color:#111a1e}
+#main .page>.hero:before{background:linear-gradient(100deg,#0c1316fa 5%,#10171ec9 64%,#131a2066)}
+#main .page>.hero:after{content:none}
+#main .page>.hero h1:before{content:"▰  FORMA   /   BODY LAB";display:block;font:750 .73rem/1.6 system-ui;letter-spacing:.15em;color:var(--lab);margin-bottom:1.75rem;white-space:nowrap}
+#main .page>.hero h1{font:400 clamp(2.4rem,8vw,5rem)/1.08 Anton,system-ui;letter-spacing:.005em;color:white;-webkit-text-fill-color:currentColor;background:none;text-shadow:none;max-width:100%;overflow-wrap:anywhere}
+#main .hero .hero-next{background:#121c20e8;border:1px solid #475456;box-shadow:none;border-radius:16px}
+#main .hero .btn.primary,#main .page .home-start{background:var(--lab);color:var(--lab-ink);text-shadow:none;box-shadow:none;border:0;min-height:48px}
+#main .page .card{box-shadow:none;border-radius:18px}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
