@@ -97,3 +97,9 @@ main article{border-top:2px solid color-mix(in srgb,var(--a) 36%,#233138)}
 .exercise-photo.cardio{background-image:url(cardio.webp);background-size:300% 300%}
 #demo{cursor:default;margin-bottom:12px}
 .motion label{display:block;margin-top:8px}
+
+:root[data-route=coach]{--a:#ffc274}
+.badge{display:inline-block;margin:4px;padding:8px 10px;color:#aab8bf;border:1px solid #42505b;border-radius:20px}
+.achieved{color:#c7ff35;background:#213218}
+#builder p{margin:0}#suggest label{display:block;margin-bottom:14px}
+#suggest select{max-width:100%}#interval{line-height:1.75}#sync-move{margin-bottom:14px}

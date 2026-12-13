@@ -22,6 +22,14 @@ jobs:
           node recovery.mjs
           node qa-catalog.mjs
           node browser.mjs
+          node coach.mjs
+          mkdir -p public/vendor
+          cp index.html *.js *.css *.svg *.webp icon-*.png *.webmanifest ASSETS.md LICENSE-exercises.txt public/
+          cp vendor/* public/vendor/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forma-release
+          path: public/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

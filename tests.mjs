@@ -39,3 +39,27 @@ test('Hőtérkép csak az adott napokat összesíti',()=>{
  const {counts,unknown}=loadMap([{type:'train',date:'2026-12-01',sets:[{move:'Pushups'},{move:'egyedi'}]},{type:'train',date:'2026-12-02',sets:[{move:'Pushups'}]}],['2026-12-01'])
  assert.equal(counts.get('Mell'),1);assert.equal(unknown,1)
 })
+
+import {proposals,generate} from './coach.js'
+import {sequence,delay} from './identity.js'
+test('Otthoni terv, progresszió, könnyített hét és módszerek',()=>{
+ const p={size:4,gear:[],goal:1,reps:5,delta:1,date:'2027-01-01',weeks:3,sets:3,mode:1,rest:90,limit:10,light:3}
+ const {selected}=proposals(p)
+ assert.equal(selected.length,4)
+ assert.ok(selected.every(x=>x[4]==='Saját testsúly'))
+ const plans=generate(p,selected,d=>d.toISOString().slice(0,10))
+ assert.equal(plans[1].items[0].reps,6)
+ assert.equal(plans[2].items[0].count,1)
+ const d={plan:plans[0],start:0,sets:[]}
+ assert.equal(delay(d),0)
+ d.sets.push({move:selected[0][1],reps:5})
+ assert.equal(sequence(d).move,selected[1][1])
+ assert.equal(delay(d),90000)
+ d.plan.mode=2
+ assert.equal(delay(d),0)
+ d.plan.mode=4
+ assert.equal(sequence(d,60000).move,selected[1][1])
+ assert.equal(sequence(d,600000),undefined)
+ d.plan.mode=3
+ assert.equal(sequence(d,0).move,selected[1][1])
+})
