@@ -22,10 +22,10 @@ export function motion(dialog,kind){
    const shoulder=polar(hip,kind==='Dumbbell_Shoulder_Press'?78:100,-90+(squat?38*t:0))
    const neck=polar(shoulder,32,-90+(squat?18*t:0))
    const foot=seated?polar(knee,88,90-85*t):ankle
-   const color=s===1?bone:ink
+   const color=s===1||squat||seated||kind==='Dumbbell_Bicep_Curl'?bone:ink
    line(foot,[foot[0]+22,foot[1]+4],12,color)
    line(foot,knee,18,seated?lime:color);line(knee,hip,24,squat?lime:color)
-   line(hip,shoulder,30,color);line(shoulder,neck,12,color);line(neck,neck,41,color)
+   line(hip,shoulder,30,color);line(shoulder,neck,12,color);ctx.fillStyle=color;ctx.beginPath();ctx.arc(...neck,18,0,Math.PI*2);ctx.fill()
    let upper=83,lower=80
    if(squat){upper=52-52*t;lower=upper}
    if(kind==='Barbell_Squat'){upper=60;lower=-109;line([shoulder[0]-30,shoulder[1]],[shoulder[0]+10,shoulder[1]],12,ink)}
@@ -37,6 +37,9 @@ export function motion(dialog,kind){
    const arm=squat||seated?color:lime
    line(shoulder,elbow,13,arm);line(elbow,hand,11,arm)
    if(!squat&&!seated)line(hand,hand,20,'#f3f5f7')
+   for(const joint of [hip,knee,shoulder,elbow]){
+    ctx.beginPath();ctx.fillStyle='#192025';ctx.arc(...joint,4,0,Math.PI*2);ctx.fill()
+   }
    if(squat||seated||kind==='Dumbbell_Bicep_Curl')break
   }
  }

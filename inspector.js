@@ -4,6 +4,8 @@ import {bodyMap} from './body.js'
 
 const photos=new Map([['Pushups','push'],['Bodyweight_Squat','squat'],['Dumbbell_Bicep_Curl','curl'],['Pullups','pull']])
 export function picture(id){
+ const cardio=['Running_Treadmill','Bicycling_Stationary','Rowing_Stationary','Rope_Jumping',null,'Elliptical_Trainer','Farmers_Walk','Battling_Ropes','Sled_Push'].indexOf(id)
+ if(cardio>=0)return '<span class="exercise-photo cardio shot'+cardio+'" aria-hidden="true"></span>'
  const group=['Barbell_Squat','Barbell_Deadlift','Plank','Dumbbell_Shoulder_Press','Side_Lateral_Raise','Crunches','Dumbbell_Bench_Press','Seated_Cable_Rows','Leg_Extensions'].indexOf(id)
  if(group>=0)return '<span class="exercise-photo strength shot'+group+'" aria-hidden="true"></span>'
  const pos=photos.get(id)

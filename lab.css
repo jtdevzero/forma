@@ -93,3 +93,7 @@ main article{border-top:2px solid color-mix(in srgb,var(--a) 36%,#233138)}
 @media(prefers-reduced-motion:no-preference){.bar meter,.readings strong{animation:grow .55s ease both;transform-origin:left}.inspect[open]{animation:fade .2s ease both}}
 @keyframes grow{from{transform:scaleX(.15);opacity:.2}to{transform:scaleX(1);opacity:1}}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.exercise-photo.cardio{background-image:url(cardio.webp);background-size:300% 300%}
+#demo{cursor:default;margin-bottom:12px}
+.motion label{display:block;margin-top:8px}
