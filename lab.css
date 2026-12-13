@@ -11,3 +11,10 @@
 @media(max-width:740px){nav a{font-size:clamp(10px,3vw,13px)}.pick{font-size:14px}.filters select{font-size:14px}.exercise input{padding:6px}}
 
 .bar{display:grid;grid-template-columns:58px 1fr 50px;align-items:center;gap:12px;font-variant-numeric:tabular-nums;margin:7px 0}.bar b{text-align:right}canvas{display:block;width:min(100%,360px);margin:auto;background:radial-gradient(ellipse,#26383d,#101419 70%);cursor:crosshair}input[type=range]{accent-color:var(--a);padding:0}#body summary{color:var(--a)}
+fieldset{margin:0;min-width:0;border:1px solid var(--line);border-radius:14px;max-height:270px;overflow:auto}
+fieldset label:not([hidden]){display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+fieldset input[type=checkbox]{width:20px;min-height:20px;flex-shrink:0;accent-color:var(--a);margin:0}
+.weekpick{display:grid;grid-template-columns:repeat(7,1fr);padding:10px 0}
+.weekpick label{flex-direction:column}
+#preview{margin-top:20px}.timer output{display:block;color:var(--a);font-size:clamp(54px,9vw,100px);margin:26px 0}
+#mobility{max-width:620px}#mobility select{max-width:100%}#mobility label{display:grid}

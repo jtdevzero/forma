@@ -1,3 +1,4 @@
+import {program,mobility} from './program.js'
 import {trends} from './analytics.js'
 import {parseBackup,csv} from './backup.js'
 import {studio as makePlanner,nextStep,targets} from './studio.js'
@@ -25,14 +26,14 @@ const form=(id,fn)=>{const el=document.getElementById(id);if(el)el.onsubmit=e=>{
 const moves=['Guggolás','Kitörés','Fekvőtámasz','Evezés','Felhúzás','Vállból nyomás','Bicepsz','Húzódzkodás']
 function render(){
  clearInterval(tick)
- const route=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'ma'
- $('nav').innerHTML=Object.entries(tabs).map(([id,label])=>'<a id="'+id+'" href="#'+id+'" '+(route===id?'aria-current="page"':'')+'>'+label+'</a>').join('')
+ const route=location.hash==="#program"?"program":Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'ma'
+ $('nav').innerHTML=Object.entries(tabs).map(([id,label])=>'<a id="'+id+'" href="#'+id+'" '+((route===id||route==='program'&&id==='terv')?'aria-current="page"':'')+'>'+label+'</a>').join('')
  const now=new Date(),today=day(now),days=Array.from({length:7},(_,i)=>day(new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7+i)))
  $('#date').textContent=now.toLocaleDateString('hu-HU',{month:'short',day:'numeric',weekday:'short'})
  const {entries,goal,draft}=db,ws=entries.filter(x=>x.type==='train'),week=ws.filter(x=>days.includes(x.date)),rest=entries.find(x=>x.type==='rest'&&x.date===today)
  const calendar=card('Ez a hét','<div class="row"><b>'+week.length+(goal?' / '+goal:'')+' edzés</b><span>'+week.reduce((n,x)=>n+x.minutes,0)+' perc</span></div>'+(goal?'<meter aria-label="Heti cél" max="'+goal+'" value="'+week.length+'"></meter>':'')+'<div class="days">'+days.map((d,i)=>{const n=week.filter(x=>x.date===d).length;return '<div>'+['H','K','Sze','Cs','P','Szo','V'][i]+'<strong class="'+(n?'hit':'')+'">'+(n||'–')+'</strong>'+(d===today?'<b>Ma</b>':d.slice(-2))+'</div>'}).join('')+'</div>')
  const recovery=card('Mai közérzet','<p>'+(rest?rest.sleep+' óra alvás · Energia '+rest.energy+'/5':'Hogy aludtál? Mennyi energiád van ma?')+'</p><a class="cta" href="#pihen">'+(rest?'Módosítás':'Rögzítés')+' ↗</a>')
- const history=card('Napló',entries.length?entries.map((x,i)=>'<details><summary>'+x.date+' · '+(x.type==='train'?'Edzés · '+x.minutes+' perc':x.type==='rest'?'Alvás · '+x.sleep+' óra':x.kg+' kg')+'</summary><p>'+(x.type==='train'?x.sets.map(setLabel).join('<br>'):x.type==='rest'?'Energia '+x.energy+'/5':'Testtömeg')+'</p><button data-remove="'+i+'">Bejegyzés törlése</button></details>').join(''):'<p>Itt látod majd a mentett bejegyzéseidet.</p>')
+ const history=card('Napló',entries.length?entries.map((x,i)=>'<details><summary>'+x.date+' · '+(x.type==='mobility'?'Mobilitás · '+x.seconds+' mp':x.type==='train'?'Edzés · '+x.minutes+' perc':x.type==='rest'?'Alvás · '+x.sleep+' óra':x.kg+' kg')+'</summary><p>'+(x.type==='mobility'?esc(x.move):x.type==='train'?x.sets.map(setLabel).join('<br>'):x.type==='rest'?'Energia '+x.energy+'/5':'Testtömeg')+'</p><button data-remove="'+i+'">Bejegyzés törlése</button></details>').join(''):'<p>Itt látod majd a mentett bejegyzéseidet.</p>')
  const grid=(a,b)=>'<div class="grid">'+a+b+'</div>'
  const sets=draft?.sets||[]
  const planner=makePlanner({db,save,render,esc,card,field,form,bind,today,say})
@@ -42,16 +43,20 @@ function render(){
  const studio=card('Aktív edzés','<output></output><ol>'+sets.map((x,i)=>'<li>'+setLabel(x)+' <button data-undo="'+i+'" aria-label="Sorozat törlése">×</button></li>').join('')+'</ol>'+(sets.length?'<form id="finish">'+field('Időtartam (perc)','minutes',1,1440,1,Math.max(1,Math.ceil((Date.now()-draft.start)/60000)))+submit('Edzés befejezése')+'</form>':'')+'<br><button id="cancel">Edzés elvetése</button>')
  const check=card('Napi bejegyzés','<form id="check">'+field('Alvás (óra)','sleep',0,24,.1,rest?.sleep??'')+field('Energia (1–5)','energy',1,5,1,rest?.energy??'')+submit('Mai állapot mentése')+'</form>')
  const stats=card('Összesített teljesítmény','<p>'+ws.length+' edzés · '+ws.reduce((n,x)=>n+x.minutes,0)+' perc</p>'+Array.from(new Set(ws.flatMap(x=>x.sets.map(s=>s.move)))).map(m=>{const a=ws.flatMap(x=>x.sets).filter(s=>s.move===m);return '<details><summary>'+esc(m)+' · '+a.length+' sorozat</summary>'+a.reduce((n,s)=>n+s.reps,0)+' ismétlés · Legnagyobb plusz súly '+a.reduce((n,s)=>Math.max(n,s.weight),0)+' kg</details>'}).join(''))
+ const ctx={db,today,day,esc,card,field,grid,save,say,render}
+ const extra=route==='program'?program(ctx):route==='pihen'?mobility(ctx):null
  const views={
- terv:planner.view,
+ program:extra?.view,
+ terv:'<div class="row"><a class="cta" href="#program">Heti program készítése →</a><small>1–12 hét</small></div>'+planner.view,
  ma:'<section>'+art+'<span class="tag">FORMA &nbsp; / &nbsp; TRAIN</span><h1>'+(draft?'Folytasd innen.':week.length?'Mozgásban.':'Kezdjük el.')+'</h1><p>'+(draft?sets.length+' mentett sorozat':goal?'Heti célod '+goal+' edzés.':'Állíts be egy heti célt, vagy indítsd el az első edzésed.')+'</p><a class="cta" href="#edzes">'+(draft?'Edzés folytatása':'Új edzés')+' →</a></section>'+grid(calendar,recovery)+(db.plans?.some(p=>p.date===today)?planner.panel:'')+grid(card('Saját heti cél','<form id="goal">'+field('Edzések száma','goal',1,99,1,goal||'')+submit('Cél mentése')+'</form>'),stats),
  edzes:draft?grid(editor,studio):grid(card('Szabad edzés','<p>Rögzíts saját gyakorlatokat és sorozatokat. Az órát indításkor kapcsoljuk be.</p><p><a class="tag" href="#terv">Tervező és atlasz ↗</a></p><button class="cta" id="start">Edzés indítása →</button>'),planner.panel),
- pihen:grid(check,card('Alvás ezen a héten',days.map(d=>{const r=entries.find(x=>x.type==='rest'&&x.date===d);return r?'<p>'+d+' · '+r.sleep+' óra · '+r.energy+'/5</p>':''}).join('')||'<p>Még nincs bejegyzés.</p>')),
+ pihen:(extra?.view||'')+grid(check,card('Alvás ezen a héten',days.map(d=>{const r=entries.find(x=>x.type==='rest'&&x.date===d);return r?'<p>'+d+' · '+r.sleep+' óra · '+r.energy+'/5</p>':''}).join('')||'<p>Még nincs bejegyzés.</p>')),
  haladas:grid(stats,card('Testtömeg','<form id="mass">'+field('Mai mérés (kg)','kg',1,1000,.01)+submit('Mérés mentése')+'</form>'))+(route==="haladas"?trends({entries,ws,days,day,card,grid}):"")+grid(history,calendar),
  adat:grid(card('Helyi adatok','<p>A napló ebben a böngészőben marad. A böngészőadatok törlése előtt töltsd le a mentést. Az export személyes adatokat tartalmaz.</p><button id="export">JSON letöltése</button> <button id="csv">CSV letöltése</button><label>Visszaállítás JSON-fájlból<input type="file" id="restore" accept=".json"></label>'),card('FORMA · 3.0 α','<p>'+entries.length+' bejegyzés · '+(draft?'aktív edzés':'nincs aktív edzés')+'</p><button id="reset">Helyi napló törlése</button>'))
  }
  main.innerHTML=views[route]
  planner.mount()
+ if(extra)tick=extra.mount()
  bind('start',()=>{if(save({draft:{start:Date.now(),sets:[]}}))render()})
  bind('cancel',()=>{if(confirm('Elveted a folyamatban lévő edzést?')&&save({draft:null}))render()})
  form('set',v=>{if(!v.move.trim())return say('Adj nevet a gyakorlatnak.');if(save({draft:{...draft,until:Date.now()+(draft.plan?.rest||0)*1000,sets:[...sets,{move:v.move.trim(),reps:+v.reps,weight:+v.weight}]}}))render()})
@@ -71,7 +76,7 @@ function render(){
    if(confirm(next.entries.length+' bejegyzés és '+next.plans.length+' terv. Lecseréled az összes helyi adatot, az aktív edzést is?')&&save(next)){render();say('Napló visszaállítva.')}
   }catch{say('Érvénytelen mentés. A napló változatlan.')}
  }
- bind('reset',()=>{if(confirm('Törlöd a teljes naplót, az aktív edzést, a terveket, kedvenceket és a célt?')&&save({entries:[],draft:null,goal:null,plans:[],list:[],title:'',fav:[],rest:60}))render()})
+ bind('reset',()=>{if(confirm('Törlöd a teljes naplót, az aktív edzést, a terveket, kedvenceket és a célt?')&&save({entries:[],draft:null,goal:null,mobility:null,plans:[],list:[],title:'',fav:[],rest:60}))render()})
  bind('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,...db})],{type:'application/json'}));a.download='forma-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
  if(draft&&route==='edzes'){const clock=()=>{if($("#rest")){const sec=Math.ceil((draft.until-Date.now())/1000);$("#rest").textContent=sec>0?"Pihenő · "+sec+" mp":""}const s=Math.max(0,Math.floor((Date.now()-draft.start)/1000));$('output').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};clock();tick=setInterval(clock,1000)}
 }
