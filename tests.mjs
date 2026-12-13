@@ -63,3 +63,16 @@ test('Otthoni terv, progresszió, könnyített hét és módszerek',()=>{
  d.plan.mode=3
  assert.equal(sequence(d,0).move,selected[1][1])
 })
+import {cycle} from './coach.js'
+test('Atlasz, foglalt nap, rotáció és terhelés',()=>{
+ const p={gear:[],size:2,date:'2027-01-04',weeks:2,days:[0,2,4],sets:1,reps:5,delta:0,goal:0,auto:true}
+ const groups=['Tolás','Húzás','Láb'].map(part=>({part,...proposals({...p,gear:['Rúd','Gép','Csiga','Kézisúlyzó']},[],part)}))
+ const move=groups[0].selected[0][1]
+ const plans=cycle(p,groups,d=>d.toISOString().slice(0,10),[{sets:[{move,reps:6,weight:12}]}],new Set(['2027-01-06']))
+ assert.equal(plans.length,6)
+ assert.equal(plans[0].items[0].kg,12)
+ assert.equal(plans[0].items[0].reps,6)
+ assert.match(plans[2].name,/Húzás/)
+ assert.match(plans[3].name,/Láb/)
+ assert.ok(proposals(p).options.length>24)
+})
