@@ -37,13 +37,16 @@ export function bodyMap(canvas,select){
   const c=Math.cos(angle),s=Math.sin(angle),k=+zoom.value
   ctx.clearRect(0,0,420,500)
   drawn=parts.map(p=>({...p,X:210+k*(p.x*c+p.z*s),Y:250+k*(p.y-230),Z:p.z*c-p.x*s,W:k*Math.hypot(p.w*c,p.d*s),H:k*p.h})).sort((a,b)=>a.Z-b.Z)
+  document.querySelector('#region').textContent=select.value||'Minden izomcsoport'
+  ctx.strokeStyle='#344145';ctx.lineWidth=.6
+  for(let y=25;y<500;y+=25){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(420,y);ctx.stroke()}
   for(const p of drawn){
    const active=p.group&&p.group===select.value
    const grad=ctx.createRadialGradient(p.X-p.W*.32,p.Y-p.H*.35,0,p.X,p.Y,Math.max(p.W,p.H))
    grad.addColorStop(0,active?'#e4ff91':'#87959c')
    grad.addColorStop(1,active?'#719c13':'#1a242a')
    ctx.fillStyle=grad;ctx.strokeStyle='#101419';ctx.lineWidth=1.5
-   ctx.beginPath();ctx.ellipse(p.X,p.Y,p.W,p.H,0,0,Math.PI*2);ctx.fill();ctx.stroke()
+   ctx.beginPath();ctx.ellipse(p.X,p.Y,p.W,p.H,0,0,Math.PI*2);ctx.fill();ctx.stroke();if(active){ctx.save();ctx.clip();ctx.strokeStyle="#527e3080";ctx.lineWidth=.8;for(let i=-4;i<=4;i++){ctx.beginPath();ctx.moveTo(p.X,p.Y-p.H);ctx.quadraticCurveTo(p.X+i*p.W*.45,p.Y,p.X,p.Y+p.H);ctx.stroke()}ctx.restore()}
   }
  }
  rotation.oninput=zoom.oninput=draw
