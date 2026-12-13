@@ -1,3 +1,5 @@
+import {anatomy} from './anatomy.js'
+let closeView=()=>{}
 import {id,title,match,duration} from './identity.js'
 import {key,historyKey,read,write,recover,empty} from './vault.js'
 import {live} from './live.js'
@@ -37,13 +39,14 @@ const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn}
 const form=(id,fn)=>{const el=document.getElementById(id);if(el)el.onsubmit=e=>{e.preventDefault();fn(Object.fromEntries(new FormData(el)))}}
 const moves=[...new Set([...catalog.flatMap(x=>x.slice(1,3)),'Kitörés','Evezés','Bicepsz'])]
 function render(){
+ closeView();closeView=()=>{}
  clearInterval(tick)
  if(locked){
   main.innerHTML=card('A napló nem olvasható','<p>A tárolt adatokat nem írtuk felül. Mentsd le a sérült példányt a helyreállítás előtt.</p><button id="raw">Nyers adatok letöltése</button> <button id="previous">Korábbi mentés visszaállítása</button>')
   bind('raw',()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.getItem(key)]));a.download='forma-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch{say('A tárhely nem érhető el.')}})
   bind('previous',restorePrevious);return
  }
- const route=location.hash==="#program"?"program":Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'ma'
+ const route=location.hash==="#izom"?"izom":location.hash==="#program"?"program":Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'ma'
  $('nav').innerHTML=Object.entries(tabs).map(([id,label])=>'<a id="'+id+'" href="#'+id+'" '+((route===id||route==='program'&&id==='terv')?'aria-current="page"':'')+'>'+label+'</a>').join('')
  const now=new Date(),today=day(now),days=Array.from({length:7},(_,i)=>day(new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7+i)))
  $('#date').textContent=now.toLocaleDateString('hu-HU',{month:'short',day:'numeric',weekday:'short'})
@@ -62,25 +65,25 @@ function render(){
  const check=card('Napi bejegyzés','<form id="check">'+field('Alvás (óra)','sleep',0,24,.1,rest?.sleep??'')+field('Energia (1–5)','energy',1,5,1,rest?.energy??'')+submit('Mai állapot mentése')+'</form>')
  const stats=card('Összesített teljesítmény','<p>'+ws.length+' edzés · '+ws.reduce((n,x)=>n+x.minutes,0)+' perc</p>'+Array.from(new Set(ws.flatMap(x=>x.sets.map(s=>title(s.move))))).map(m=>{const a=ws.flatMap(x=>x.sets).filter(s=>id(s.move)===id(m));return '<details><summary>'+esc(m)+' · '+a.length+' sorozat</summary>'+a.reduce((n,s)=>n+s.reps,0)+' ismétlés · Legnagyobb plusz súly '+a.reduce((n,s)=>Math.max(n,s.weight),0)+' kg</details>'}).join(''))
  const ctx={db,today,day,esc,card,field,grid,save,say,render}
- const extra=route==='program'?program(ctx):route==='pihen'?mobility(ctx):null
+ const extra=route==='izom'?anatomy({...ctx,days}):route==='program'?program(ctx):route==='pihen'?mobility(ctx):null
  const minutes=week.reduce((n,w)=>n+w.minutes,0)
  const volume=week.reduce((n,w)=>n+w.sets.length,0)
  const scheduled=(db.plans||[]).filter(p=>days.includes(p.date))
  const summary='<div class="readings">'+[[week.length,'Edzés'],[minutes,'Perc'],[volume,'Sorozat'],[scheduled.length,'Beosztva']].map(([n,label])=>'<div><strong>'+n+'</strong><span>'+label+'</span></div>').join('')+'</div>'
  const views={
- program:extra?.view,
+ izom:extra?.view,program:extra?.view,
  terv:'<div class="row"><a class="cta" href="#program">Heti program készítése →</a><small>1–12 hét</small></div>'+planner.view,
  ma:'<section class="cover"><img fetchpriority="high" src="sprint.webp" alt=""><span class="tag">BODY LAB &nbsp; / &nbsp; MA</span><h1>'+(draft?'Folytasd innen.':week.length?'Mozgásban.':'Kezdjük el.')+'</h1><p>'+(draft?sets.length+' mentett sorozat':goal?'Heti célod '+goal+' edzés.':'Állíts be egy heti célt, vagy indítsd el az első edzésed.')+'</p><a class="cta" href="#edzes">'+(draft?'Edzés folytatása':'Új edzés')+' →</a><a href="#program" class="secondary">Heti program ↗</a></section>'+summary+grid(calendar,recovery)+(db.plans?.some(p=>p.date===today)?planner.panel:'')+grid(card('Saját heti cél','<form id="goal">'+field('Edzések száma','goal',1,99,1,goal||'')+submit('Cél mentése')+'</form>'),stats),
  edzes:draft?grid(editor,studio):grid(card('Szabad edzés','<p>Rögzíts saját gyakorlatokat és sorozatokat. Az órát indításkor kapcsoljuk be.</p><p><a class="tag" href="#terv">Tervező és atlasz ↗</a></p><button class="cta" id="start">Edzés indítása →</button>'),planner.panel),
  pihen:(extra?.view||'')+grid(check,card('Alvás ezen a héten',days.map(d=>{const r=entries.find(x=>x.type==='rest'&&x.date===d);return r?'<p>'+d+' · '+r.sleep+' óra · '+r.energy+'/5</p>':''}).join('')||'<p>Még nincs bejegyzés.</p>')),
- haladas:grid(stats,card('Testtömeg','<form id="mass">'+field('Mai mérés (kg)','kg',1,1000,.01)+submit('Mérés mentése')+'</form>'))+(route==="haladas"?trends({entries,ws,days,day,card,grid}):"")+grid(history,calendar),
+ haladas:'<a class="cta" href="#izom">3D izomtérkép ↗</a>'+grid(stats,card('Testtömeg','<form id="mass">'+field('Mai mérés (kg)','kg',1,1000,.01)+submit('Mérés mentése')+'</form>'))+(route==="haladas"?trends({entries,ws,days,day,card,grid}):"")+grid(history,calendar),
  adat:grid(card('Helyi adatok','<p>A napló ebben a böngészőben marad. A böngészőadatok törlése előtt töltsd le a mentést. Az export személyes adatokat tartalmaz.</p><button id="export">JSON letöltése</button> <button id="csv">CSV letöltése</button><label>Visszaállítás JSON-fájlból<input type="file" id="restore" accept=".json"></label>'),card('FORMA · 3.0 α','<p>'+entries.length+' bejegyzés · '+(draft?'aktív edzés':'nincs aktív edzés')+'</p><button id="reset">Helyi napló törlése</button>'))
  }
  main.innerHTML=views[route]+(route==='adat'?card('Helyi védelem','<p>Adatformátum · v2. Minden sikeres módosítás előtt egy helyi másolat készül az előző állapotról. Ugyanabban a böngészőben marad, ezért időnként tölts le JSON-mentést is.</p>'+(hasCopy?'<button id="previous">Utolsó módosítás visszavonása</button>':'')):'')
  bind('previous',restorePrevious)
  planner.mount()
  if(draft&&route==='edzes')live({db,esc,save,render,say})
- if(extra)tick=extra.mount()
+ if(extra){tick=extra.mount();if(extra.close)closeView=extra.close}
  bind('start',()=>{if(save({draft:{start:Date.now(),sets:[]}}))render()})
  bind('cancel',()=>{if(confirm('Elveted a folyamatban lévő edzést?')&&save({draft:null}))render()})
  form('set',v=>{if(!v.move.trim())return say('Adj nevet a gyakorlatnak.');if(save({draft:{...draft,until:Date.now()+(draft.plan?.rest||0)*1000,sets:[...sets,{move:v.move.trim(),reps:+v.reps,weight:+v.weight}]}}))render()})

@@ -59,3 +59,11 @@ body:has(dialog[open]){overflow:hidden}
 .previous>div,.adjust{display:flex;gap:6px;flex-wrap:wrap}
 .adjust button{flex:1;padding:7px 3px;font-size:14px}
 .previous button{color:var(--a)}#set{min-width:0}#set input{min-width:0}
+
+#anatomy.viewer canvas{display:block;width:100%;height:auto;max-width:none;cursor:grab}
+#anatomy.viewer canvas:active{cursor:grabbing}
+.scale,.part{display:flex;justify-content:space-between;margin:6px 0;width:100%}
+.scale span{padding:7px 14px;color:#080a0c;background:#41cdd0;border-radius:12px}
+.scale span:nth-child(2){background:#c7ff35}.scale span:last-child{background:#ffaf50}
+.part[aria-pressed=true]{border-color:#c7ff35}
+#camera button{padding:8px;font-size:14px}

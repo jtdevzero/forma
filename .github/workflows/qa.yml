@@ -18,6 +18,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/web"
           ln -s "$PWD" "$RUNNER_TEMP/web/forma"
           python3 -m http.server 8090 --bind 127.0.0.1 --directory "$RUNNER_TEMP/web" &
+          node anatomy.mjs
           node browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()

@@ -44,7 +44,7 @@ export function bodyMap(canvas,select,preview=null){
    const active=p.group&&p.group===select.value
    const secondary=preview&&p.group&&preview.secondary.includes(p.group)
    const grad=ctx.createRadialGradient(p.X-p.W*.32,p.Y-p.H*.35,0,p.X,p.Y,Math.max(p.W,p.H))
-   grad.addColorStop(0,active?'#e4ff91':secondary?'#91d8ff':'#87959c')
+   grad.addColorStop(0,active?'#e4ff91':secondary?'#91d8ff':preview?.color?.(p.group)||'#87959c')
    grad.addColorStop(1,active?'#719c13':secondary?'#205597':'#1a242a')
    ctx.fillStyle=grad;ctx.strokeStyle='#101419';ctx.lineWidth=1.5
    ctx.beginPath();ctx.ellipse(p.X,p.Y,p.W,p.H,0,0,Math.PI*2);ctx.fill();ctx.stroke();if(active){ctx.save();ctx.clip();ctx.strokeStyle="#527e3080";ctx.lineWidth=.8;for(let i=-4;i<=4;i++){ctx.beginPath();ctx.moveTo(p.X,p.Y-p.H);ctx.quadraticCurveTo(p.X+i*p.W*.45,p.Y,p.X,p.Y+p.H);ctx.stroke()}ctx.restore()}
