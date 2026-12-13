@@ -1,6 +1,6 @@
 # FORMA · BODY LAB 3.0 alpha
 
-Új, önálló alkalmazás. A korábbi FORMA kiadások adatait nem olvassa. A helyi napló kulcsa obsidian.journal.1. A JSON exportálható, visszatöltés még nincs. A böngészőben tárolt adatokhoz azonos eredetű szkriptek hozzáférhetnek. A többablakos szerkesztés nem támogatott.
+Új, önálló alkalmazás. A korábbi FORMA kiadások adatait nem olvassa. A helyi napló kulcsa obsidian.journal.1. JSON-visszaállítás megerősítéssel, CSV-napló. A visszatöltés legfeljebb 8 MB-os mentést fogad. A böngészőben tárolt adatokhoz azonos eredetű szkriptek hozzáférhetnek. A többablakos szerkesztés nem támogatott.
 
 ## Indítás
 python3 -m http.server 8090

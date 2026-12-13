@@ -1,4 +1,5 @@
-import {studio,nextStep,targets} from './studio.js'
+import {parseBackup,csv} from './backup.js'
+import {studio as makePlanner,nextStep,targets} from './studio.js'
 const $=s=>document.querySelector(s), main=$('main'), key='obsidian.journal.1'
 const tabs={ma:'Ma',edzes:'Edzés',terv:'Tervező',pihen:'Pihenés',haladas:'Haladás',adat:'Adatok'}
 let db={goal:null,entries:[],draft:null},locked=false,tick,msg
@@ -33,7 +34,7 @@ function render(){
  const history=card('Napló',entries.length?entries.map((x,i)=>'<details><summary>'+x.date+' · '+(x.type==='train'?'Edzés · '+x.minutes+' perc':x.type==='rest'?'Alvás · '+x.sleep+' óra':x.kg+' kg')+'</summary><p>'+(x.type==='train'?x.sets.map(setLabel).join('<br>'):x.type==='rest'?'Energia '+x.energy+'/5':'Testtömeg')+'</p><button data-remove="'+i+'">Bejegyzés törlése</button></details>').join(''):'<p>Itt látod majd a mentett bejegyzéseidet.</p>')
  const grid=(a,b)=>'<div class="grid">'+a+b+'</div>'
  const sets=draft?.sets||[]
- const planner=studio({db,save,render,esc,card,field,form,bind,today,say})
+ const planner=makePlanner({db,save,render,esc,card,field,form,bind,today,say})
  const step=nextStep(draft),target=step||sets.at(-1),past=step&&ws.flatMap(w=>w.sets).find(x=>x.move===step.move)
  const cue=draft?.plan?'<p class="tag">'+esc(draft.plan.name)+' · '+sets.length+' / '+targets(draft).length+'</p><h2>'+(step?esc(step.move):'A terv teljesítve')+'</h2>'+(past?'<p>Legutóbb · '+setLabel(past)+'</p>':'')+'<p id="rest"></p>':''
  const editor=card('Sorozat hozzáadása',cue+'<form id="set"><label>Gyakorlat<input name="move" list="moves" required maxlength="70" placeholder="Válassz vagy írj be sajátot" value="'+esc(target?.move||'')+'"></label><datalist id="moves">'+moves.map(m=>'<option>'+m+'</option>').join('')+'</datalist><div class="row">'+field('Ismétlés','reps',1,999,1,target?.reps||'')+field('Plusz súly (kg)','weight',0,2000,.01,step?.kg??target?.weight??0)+'</div>'+submit('+ Sorozat mentése')+'</form>')
@@ -46,7 +47,7 @@ function render(){
  edzes:draft?grid(editor,studio):grid(card('Szabad edzés','<p>Rögzíts saját gyakorlatokat és sorozatokat. Az órát indításkor kapcsoljuk be.</p><p><a class="tag" href="#terv">Tervező és atlasz ↗</a></p><button class="cta" id="start">Edzés indítása →</button>'),planner.panel),
  pihen:grid(check,card('Alvás ezen a héten',days.map(d=>{const r=entries.find(x=>x.type==='rest'&&x.date===d);return r?'<p>'+d+' · '+r.sleep+' óra · '+r.energy+'/5</p>':''}).join('')||'<p>Még nincs bejegyzés.</p>')),
  haladas:grid(stats,card('Testtömeg','<form id="mass">'+field('Mai mérés (kg)','kg',1,1000,.01)+submit('Mérés mentése')+'</form>'))+grid(history,calendar),
- adat:grid(card('Helyi adatok','<p>A napló ebben a böngészőben marad. A böngészőadatok törlése előtt töltsd le a mentést. Az export személyes adatokat tartalmaz.</p><button id="export">JSON letöltése</button>'),card('FORMA · 3.0 α','<p>'+entries.length+' bejegyzés · '+(draft?'aktív edzés':'nincs aktív edzés')+'</p><button id="reset">Helyi napló törlése</button>'))
+ adat:grid(card('Helyi adatok','<p>A napló ebben a böngészőben marad. A böngészőadatok törlése előtt töltsd le a mentést. Az export személyes adatokat tartalmaz.</p><button id="export">JSON letöltése</button> <button id="csv">CSV letöltése</button><label>Visszaállítás JSON-fájlból<input type="file" id="restore" accept=".json"></label>'),card('FORMA · 3.0 α','<p>'+entries.length+' bejegyzés · '+(draft?'aktív edzés':'nincs aktív edzés')+'</p><button id="reset">Helyi napló törlése</button>'))
  }
  main.innerHTML=views[route]
  planner.mount()
@@ -59,7 +60,17 @@ function render(){
  form('mass',v=>{if(save({entries:[{type:'mass',date:today,kg:+v.kg},...entries]}))render()})
  main.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>{if(save({draft:{...draft,sets:sets.filter((_,i)=>i!==+b.dataset.undo)}}))render()})
  main.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{if(confirm('Törlöd ezt a bejegyzést?')&&save({entries:entries.filter((_,i)=>i!==+b.dataset.remove)}))render()})
- bind('reset',()=>{if(confirm('Törlöd a teljes naplót, az aktív edzést és a célt?')&&save({entries:[],draft:null,goal:null,plans:[],list:[],title:'',fav:[],rest:60}))render()})
+ bind('csv',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv(entries)],{type:'text/csv;charset=utf-8'}));a.download='forma-'+today+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
+ if($('#restore'))$('#restore').onchange=async e=>{
+  const file=e.target.files[0];e.target.value=''
+  if(!file)return
+  try{
+   if(file.size>8000000)return say('A fájl meghaladja a 8 MB-os határt.')
+   const next=parseBackup(await file.text())
+   if(confirm(next.entries.length+' bejegyzés és '+next.plans.length+' terv. Lecseréled az összes helyi adatot, az aktív edzést is?')&&save(next)){render();say('Napló visszaállítva.')}
+  }catch{say('Érvénytelen mentés. A napló változatlan.')}
+ }
+ bind('reset',()=>{if(confirm('Törlöd a teljes naplót, az aktív edzést, a terveket, kedvenceket és a célt?')&&save({entries:[],draft:null,goal:null,plans:[],list:[],title:'',fav:[],rest:60}))render()})
  bind('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,...db})],{type:'application/json'}));a.download='forma-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
  if(draft&&route==='edzes'){const clock=()=>{if($("#rest")){const sec=Math.ceil((draft.until-Date.now())/1000);$("#rest").textContent=sec>0?"Pihenő · "+sec+" mp":""}const s=Math.max(0,Math.floor((Date.now()-draft.start)/1000));$('output').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};clock();tick=setInterval(clock,1000)}
 }
