@@ -31,3 +31,11 @@ test('v1 migráció, validáció, visszaállítás',()=>{
  assert.equal(recover(storage).goal,3)
  assert.throws(()=>parseBackup('{"version":3,"entries":[],"draft":null,"goal":3}'))
 })
+import {loadMap} from './anatomy.js'
+test('Minden magyar és angol név ugyanarra az azonosítóra mutat',()=>{
+ for(const x of catalog){assert.equal(id(x[1]),x[0]);assert.equal(id(x[2]),x[0])}
+})
+test('Hőtérkép csak az adott napokat összesíti',()=>{
+ const {counts,unknown}=loadMap([{type:'train',date:'2026-12-01',sets:[{move:'Pushups'},{move:'egyedi'}]},{type:'train',date:'2026-12-02',sets:[{move:'Pushups'}]}],['2026-12-01'])
+ assert.equal(counts.get('Mell'),1);assert.equal(unknown,1)
+})

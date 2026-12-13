@@ -67,3 +67,29 @@ body:has(dialog[open]){overflow:hidden}
 .scale span:nth-child(2){background:#c7ff35}.scale span:last-child{background:#ffaf50}
 .part[aria-pressed=true]{border-color:#c7ff35}
 #camera button{padding:8px;font-size:14px}
+
+.exercise-photo.strength{background-image:url(strength.webp);background-size:300% 300%}
+.shot0{background-position:0% 0%}
+.shot1{background-position:50% 0%}
+.shot2{background-position:100% 0%}
+.shot3{background-position:0% 50%}
+.shot4{background-position:50% 50%}
+.shot5{background-position:100% 50%}
+.shot6{background-position:0% 100%}
+.shot7{background-position:50% 100%}
+.shot8{background-position:100% 100%}
+[hidden]{display:none!important}
+:root[data-route=edzes]{--a:#c7ff35}
+:root[data-route=terv],:root[data-route=program]{--a:#ffc274}
+:root[data-route=haladas],:root[data-route=izom]{--a:#83baff}
+:root[data-route=adat]{--a:#c6b8ff}
+:root[data-route=pihen]{--a:#49dfcb}
+main article{border-top:2px solid color-mix(in srgb,var(--a) 36%,#233138)}
+.intro{margin:12px 0;color:var(--a);border:1px solid currentColor;background:#101419}
+.welcome:before{content:'';display:block;height:140px;background:url(sprint.webp) 70% 35%/cover;border-radius:16px;margin-bottom:16px}
+.welcome h2{margin-top:20px}
+#trend{width:100%;height:auto;max-width:none;cursor:default;margin-top:12px}
+#metric{margin-bottom:10px}
+@media(prefers-reduced-motion:no-preference){.bar meter,.readings strong{animation:grow .55s ease both;transform-origin:left}.inspect[open]{animation:fade .2s ease both}}
+@keyframes grow{from{transform:scaleX(.15);opacity:.2}to{transform:scaleX(1);opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

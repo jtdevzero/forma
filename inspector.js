@@ -1,8 +1,11 @@
+import {motions,motion} from './motion.js'
 import {id} from './identity.js'
 import {bodyMap} from './body.js'
 
 const photos=new Map([['Pushups','push'],['Bodyweight_Squat','squat'],['Dumbbell_Bicep_Curl','curl'],['Pullups','pull']])
 export function picture(id){
+ const group=['Barbell_Squat','Barbell_Deadlift','Plank','Dumbbell_Shoulder_Press','Side_Lateral_Raise','Crunches','Dumbbell_Bench_Press','Seated_Cable_Rows','Leg_Extensions'].indexOf(id)
+ if(group>=0)return '<span class="exercise-photo strength shot'+group+'" aria-hidden="true"></span>'
  const pos=photos.get(id)
  return pos?'<span class="exercise-photo '+pos+'" aria-hidden="true"></span>':''
 }
@@ -29,8 +32,10 @@ export function inspector(x,{db,esc,add,map}){
  '<div class="row"><button id="inspect-map">Testtérkép ↗</button><button class="cta" id="inspect-add">+ Tervhez adás</button></div>'+
  '<h3>Saját előzmények</h3>'+history+
  '<p class="caption">Az atlasz forrása a Free Exercise DB.</p>'
+ if(motions.includes(x[0]))dialog.querySelector('h3').insertAdjacentHTML('beforebegin','<details class="motion"><summary>Mozgás lejátszása</summary><canvas id="demo" width="480" height="400" aria-label="Sematikus mozgás"></canvas><button id="play">Lejátszás</button><label>Mozgásfázis<input id="phase" type="range" min="0" max="100" value="0"></label><p class="caption">Egyszerűsített mozgásábra, technikai oktatásra nem alkalmas.</p></details>')
  document.body.append(dialog)
- dialog.querySelectorAll('canvas').forEach((el,i)=>bodyMap(el,{value:x[3]},{angle:i*180,secondary:x[7].split(', ')}))
+ motion(dialog,x[0])
+ dialog.querySelectorAll('.muscles canvas').forEach((el,i)=>bodyMap(el,{value:x[3]},{angle:i*180,secondary:x[7].split(', ')}))
  dialog.onclose=()=>dialog.remove()
  dialog.querySelector('#dismiss').onclick=()=>dialog.close()
  dialog.querySelector('#inspect-map').onclick=()=>{dialog.close();map()}

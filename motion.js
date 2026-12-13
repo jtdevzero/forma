@@ -1,0 +1,54 @@
+// Planar forward kinematics. Each link has fixed length, angles are in degrees.
+export const motions=['Bodyweight_Squat','Barbell_Squat','Dumbbell_Bicep_Curl','Side_Lateral_Raise','Dumbbell_Shoulder_Press','Leg_Extensions']
+export function motion(dialog,kind){
+ const canvas=dialog.querySelector('#demo')
+ if(!canvas)return
+ const ctx=canvas.getContext('2d'),toggle=dialog.querySelector('#play'),slider=dialog.querySelector('#phase')
+ const polar=([x,y],r,degrees)=>[x+r*Math.cos(degrees*Math.PI/180),y+r*Math.sin(degrees*Math.PI/180)]
+ function line(a,b,w,color){
+  ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round'
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()
+ }
+ function paint(t){
+  ctx.clearRect(0,0,480,400)
+  const lime='#c7ff35',bone='#abc3cf',ink='#42535f'
+  line([32,366],[448,366],3,ink)
+  const seated=kind==='Leg_Extensions',squat=kind.endsWith('Squat')
+  if(seated){line([110,278],[245,278],16,ink);line([150,278],[150,360],12,ink)}
+  for(const s of [-1,1]){
+   const ankle=[240+s*(squat?5:28),354]
+   const knee=seated?[255,260]:polar(ankle,88,-90+(squat?30*t:0))
+   const hip=seated?[165,260]:polar(knee,90,-90-(squat?82*t:0))
+   const shoulder=polar(hip,kind==='Dumbbell_Shoulder_Press'?78:100,-90+(squat?38*t:0))
+   const neck=polar(shoulder,32,-90+(squat?18*t:0))
+   const foot=seated?polar(knee,88,90-85*t):ankle
+   const color=s===1?bone:ink
+   line(foot,[foot[0]+22,foot[1]+4],12,color)
+   line(foot,knee,18,seated?lime:color);line(knee,hip,24,squat?lime:color)
+   line(hip,shoulder,30,color);line(shoulder,neck,12,color);line(neck,neck,41,color)
+   let upper=83,lower=80
+   if(squat){upper=52-52*t;lower=upper}
+   if(kind==='Barbell_Squat'){upper=60;lower=-109;line([shoulder[0]-30,shoulder[1]],[shoulder[0]+10,shoulder[1]],12,ink)}
+   if(kind==='Dumbbell_Bicep_Curl'){upper=90;lower=76-139*t}
+   if(kind==='Side_Lateral_Raise'){upper=80-80*t;lower=upper+6}
+   if(kind==='Dumbbell_Shoulder_Press'){upper=5-77*t;lower=-90}
+   if(seated){upper=100;lower=60}
+   const elbow=polar(shoulder,48,upper),hand=polar(elbow,46,lower)
+   const arm=squat||seated?color:lime
+   line(shoulder,elbow,13,arm);line(elbow,hand,11,arm)
+   if(!squat&&!seated)line(hand,hand,20,'#f3f5f7')
+   if(squat||seated||kind==='Dumbbell_Bicep_Curl')break
+  }
+ }
+ let frame,start
+ const pause=()=>{cancelAnimationFrame(frame);frame=null;toggle.textContent='Lejátszás'}
+ function play(time){
+  if(!dialog.open)return pause()
+  if(start==null)start=time
+  const t=(1-Math.cos((time-start)*Math.PI/1800))/2
+  paint(t);slider.value=Math.round(t*100);frame=requestAnimationFrame(play)
+ }
+ toggle.onclick=()=>{if(frame)return pause();start=null;frame=requestAnimationFrame(play);toggle.textContent='Szünet'}
+ slider.oninput=()=>{pause();paint(+slider.value/100)}
+ dialog.addEventListener('close',pause,{once:true});paint(0)
+}
