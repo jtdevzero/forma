@@ -29,9 +29,9 @@ export function toolsView({db,day,today,esc,field,save,say,render},route){
    h.innerHTML=['H','K','Sze','Cs','P','Szo','V'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((d.getDay()+6)%7)
    while(d.getMonth()===cursor.getMonth()){
     const k=day(d)
-    h.insertAdjacentHTML('beforeend','<button data-date="'+k+'" class="'+(k===today?'now ':'')+(plans.some(p=>p.date===k)?'planned':'')+'">'+d.getDate()+(all.some(x=>x.date===k)?'✓':'')+'</button>');d.setDate(d.getDate()+1)
+    h.insertAdjacentHTML('beforeend','<button data-agenda="'+k+'" class="'+(k===today?'now ':'')+(plans.some(p=>p.date===k)?'planned':'')+'">'+d.getDate()+(all.some(x=>x.date===k)?'✓':'')+'</button>');d.setDate(d.getDate()+1)
    }
-   h.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.date))
+   h.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.agenda))
    pick(today.startsWith(day(cursor).slice(0,7))?today:day(cursor))
   }
   $('#backMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);draw()}
