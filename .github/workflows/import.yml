@@ -1,0 +1,21 @@
+name: Import FORMA
+on:
+  push:
+    branches: [develop]
+    paths: ['migration/import.sh']
+permissions:
+  contents: write
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash migration/import.sh
+      - name: Save migration branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git push origin HEAD:refs/heads/feature/body-lab
