@@ -9,6 +9,7 @@ function plan(x){requireValue(x.items.length>0);return {name:str(x.name,60),item
 function entry(x){
  const base={date:date(x.date),type:x.type}
  if(x.type==='train')return {...base,minutes:num(x.minutes,1,1440),sets:arr(x.sets,set)}
+ if(x.type==='mobility')return {...base,move:str(x.move),seconds:num(x.seconds,1,3600)}
  if(x.type==='mass')return {...base,kg:num(x.kg,1,1000,false)}
  requireValue(x.type==='rest')
  return {...base,sleep:num(x.sleep,0,24,false),energy:num(x.energy,1,5)}
@@ -16,9 +17,11 @@ function entry(x){
 export function parseBackup(text){
  const x=JSON.parse(text),d=x.draft
  requireValue(x.version===1&&Object.hasOwn(x,'draft')&&Object.hasOwn(x,'goal'))
- return {entries:arr(x.entries,entry),goal:x.goal===null?null:num(x.goal,1,99),plans:arr(x.plans??[],plan,1000),list:steps(x.list??[]),fav:arr(x.fav??[],s=>str(s,160),2000),title:str(x.title??'',60),rest:num(x.rest??60,0,3600),draft:d===null?null:{start:num(d.start,0,Date.now()+86400000),until:num(d.until??0,0,Date.now()+86400000),sets:arr(d.sets,set),plan:d.plan?plan(d.plan):null}}
+ const m=x.mobility
+ const mobility=m==null?null:{move:str(m.move),total:num(m.total,1000,3600000),left:num(m.left,0,m.total),end:num(m.end,0,Date.now()+86400000)}
+ return {mobility,entries:arr(x.entries,entry),goal:x.goal===null?null:num(x.goal,1,99),plans:arr(x.plans??[],plan,1000),list:steps(x.list??[]),fav:arr(x.fav??[],s=>str(s,160),2000),title:str(x.title??'',60),rest:num(x.rest??60,0,3600),draft:d===null?null:{start:num(d.start,0,Date.now()+86400000),until:num(d.until??0,0,Date.now()+86400000),sets:arr(d.sets,set),plan:d.plan?plan(d.plan):null}}
 }
 export function csv(entries){
  const cell=x=>{let s=String(x);if(/^[\s\x00-\x1f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
- return '\ufeff'+[['Dátum','Típus','Edzés (perc)','Gyakorlat','Ismétlés','Plusz súly (kg)','Alvás','Energia','Testtömeg (kg)'],...entries.flatMap(x=>(x.sets||[{}]).map((s,i)=>[x.date,x.type,i?'':x.minutes??'',s.move??'',s.reps??'',s.weight??'',x.sleep??'',x.energy??'',x.kg??'']))].map(row=>row.map(cell).join(';')).join('\r\n')
+ return '\ufeff'+[['Dátum','Típus','Edzés (perc)','Gyakorlat','Ismétlés','Plusz súly (kg)','Alvás','Energia','Testtömeg (kg)','Mobilitás (mp)'],...entries.flatMap(x=>(x.sets||[{}]).map((s,i)=>[x.date,x.type,i?'':x.minutes??'',s.move??x.move??'',s.reps??'',s.weight??'',x.sleep??'',x.energy??'',x.kg??'',x.seconds??'']))].map(row=>row.map(cell).join(';')).join('\r\n')
 }
