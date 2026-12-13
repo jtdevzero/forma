@@ -1,8 +1,12 @@
-# FORMA 3 · BODY LAB
-Development branch. Run python3 build.py and node --test tests/*.test.mjs with Node 24. Serve using python3 -m http.server 8080.
+# FORMA · BODY LAB 3.0 alpha
 
-## ADR 001 · Migration
-Source jtdevzero/onismeret@b17f154e9099f19832d4779cd092f0b5c552e410 (forma2). All 247 blobs preserved in 31b073dac8fc423b326187e952cd87186f340dbe. The redundant nested entry point was removed after import. Keep static ES modules and local assets to preserve offline operation. Use a separate IndexedDB forma3-bodylab, language key forma3-lang and cache prefix forma3-. Same-origin names separate data logically only.
+Új, önálló alkalmazás. A korábbi FORMA kiadások adatait nem olvassa. A helyi napló kulcsa obsidian.journal.1. A JSON exportálható, visszatöltés még nincs. A böngészőben tárolt adatokhoz azonos eredetű szkriptek hozzáférhetnek. A többablakos szerkesztés nem támogatott.
 
-## Adatköltözés
-A régi beállításokban válaszd a Mentés fájlba lehetőséget. Ellenőrizd a JSON-t, majd mentsd az új alkalmazás adatait is. A visszatöltés lecseréli az új adatokat. Ellenőrizd a felmérések és edzések számát jóváhagyás előtt. Az idővonal CSV csak azonosítót, dátumot és típust tartalmaz. Visszaállításhoz a JSON szükséges. A régi oldal használható marad, az új edzések nem szinkronizálódnak vissza. A nyers forrásmentést az adatbázisnév miatt ne telepítsd az új címre.
+## Indítás
+python3 -m http.server 8090
+
+## Ellenőrzés
+A browser.mjs a /forma/ útvonalat várja. A GitHub Actions három képernyőméreten futtatja a Chrome-próbát, a képernyőképek a futás mellékletei.
+
+## ADR 002
+Az új termék saját statikus HTML, CSS és JavaScript alapra épül, futásidejű külső függőség nélkül. A korábbi migráció csak az előzményekben marad meg. A rövid naplóbejegyzésekhez helyi tárolás elegendő, nagyobb média külön adattárat igényel.
