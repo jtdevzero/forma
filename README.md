@@ -10,3 +10,5 @@ A browser.mjs a /forma/ útvonalat várja. A GitHub Actions három képernyőmé
 
 ## ADR 002
 Az új termék saját statikus HTML, CSS és JavaScript alapra épül, futásidejű külső függőség nélkül. A korábbi migráció csak az előzményekben marad meg. A rövid naplóbejegyzésekhez helyi tárolás elegendő, nagyobb média külön adattárat igényel.
+## Atlasz
+Free Exercise DB · https://github.com/yuhonas/free-exercise-db/tree/eeaaab2f1ce627b2f543fc0ca3f4d7b2c13548d9 · LICENSE-exercises.txt. A névjegyzék angol, részleges magyar névfordítással. Az izomcsoportok, kategóriák, eszközök és szintek magyarul kereshetők. A kezdő értékek szerkeszthető mezők, edzésajánlást nem jelentenek.
